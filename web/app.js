@@ -276,6 +276,11 @@ function analyseVoice(text) {
   const tr = $("transcript");
   tr.classList.remove("hidden");
   tr.textContent = "🗣️ " + text;
+  // chat-mode: chips also appear as user messages (voice.js handles final transcripts)
+  if (document.getElementById("chatLog") && typeof pushChat === "function" && window.__chatFromVoice !== true) {
+    pushChat("user", text);
+    if (typeof missyReply === "function") missyReply(text);
+  }
 
   const hits = VOICE_RULES.filter((r) => r.re.test(text));
   const flags = hits.map((h) => h.tag);

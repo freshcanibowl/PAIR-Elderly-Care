@@ -176,3 +176,10 @@ body {
   background: var(--paper); border: 2px solid #c9c2b2; border-radius: 12px;
   font-size: 1.05rem; color: var(--ink); justify-content: center;
 }
+
+/* ---- voice chat ---- */
+.chat-log { display: flex; flex-direction: column; gap: .6rem; margin: 1rem 0; max-height: 20rem; overflow-y: auto; }
+.chat-msg { max-width: 85%; padding: .6rem .9rem; border-radius: 14px; font-size: 1.1rem; line-height: 1.5; }
+.chat-user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+.chat-missy { align-self: flex-start; background: var(--paper); border: 2px solid #e3ddcd; border-bottom-left-radius: 4px; }
+.chat-missy .chat-tag { font-size: .85rem; color: var(--primary); font-weight: bold; }

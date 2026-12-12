@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ai Missy — ログイン | Login</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.login-wrap { max-width: 26rem; margin: 8vh auto; padding: 1rem; }
+.login-card { background: var(--card); border-radius: var(--radius); padding: 2rem 1.5rem; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.login-card h1 { font-size: 2rem; color: var(--primary); text-align: center; margin-bottom: .25rem; }
+.login-sub { text-align: center; color: var(--ink-soft); margin-bottom: 1.5rem; font-size: 1.1rem; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-weight: bold; font-size: 1.1rem; margin-bottom: .3rem; }
+.field input {
+  width: 100%; min-height: 56px; font-size: 1.2rem; padding: .5rem .75rem;
+  border: 2px solid #c9c2b2; border-radius: 12px; background: var(--paper); color: var(--ink);
+}
+.field input:focus { outline: 3px solid var(--primary); border-color: var(--primary); }
+.login-btn {
+  width: 100%; min-height: 64px; font-size: 1.3rem; font-weight: bold;
+  background: var(--primary); color: #fff; border: none; border-radius: var(--radius); cursor: pointer;
+}
+.login-error { background: var(--danger-bg); color: var(--danger-ink); border-radius: 12px; padding: .75rem 1rem; margin-top: 1rem; font-weight: bold; }
+.demo-box { margin-top: 1.5rem; background: var(--warn-bg); border-radius: var(--radius); padding: 1.25rem; }
+.demo-box h2 { font-size: 1.2rem; color: var(--warn-ink); margin-bottom: .5rem; }
+.demo-box p { font-size: 1rem; color: var(--warn-ink); margin-bottom: .75rem; }
+.demo-accts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.demo-acct {
+  min-height: 64px; border: 2px dashed var(--warn-ink); border-radius: 12px; background: #fff;
+  cursor: pointer; font-size: 1rem; padding: .5rem; text-align: left; color: var(--ink);
+}
+.demo-acct strong { display: block; color: var(--primary); font-size: 1.1rem; }
+.demo-acct:active { background: var(--warn-bg); }
+.login-note { margin-top: 1.25rem; font-size: .95rem; color: var(--ink-soft); text-align: center; }
+</style>
+</head>
+<body>
+<main class="login-wrap">
+  <div class="login-card">
+    <h1>🌸 Ai Missy</h1>
+    <p class="login-sub" data-i18n="sub">シニアヘルスコンパニオン — ログイン</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="username" data-i18n="user">ユーザーID</label>
+        <input id="username" name="username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password" data-i18n="pass">パスワード</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="login-btn" type="submit" data-i18n="go">ログイン</button>
+      <div id="loginError" class="login-error hidden" role="alert"></div>
+    </form>
+
+    <div class="demo-box">
+      <h2 data-i18n="demoTitle">🧪 テスト官用デモアカウント</h2>
+      <p data-i18n="demoSub">下のボタンを押すと自動入力されます（パスワード: demo123）</p>
+      <div class="demo-accts">
+        <button class="demo-acct" data-u="sato" data-role="senior">
+          <strong data-i18n="aSenior">利用者（シニア）</strong>sato
+        </button>
+        <button class="demo-acct" data-u="kinjo" data-role="family">
+          <strong data-i18n="aFamily">家族</strong>kinjo
+        </button>
+        <button class="demo-acct" data-u="checker" data-role="pair-checker">
+          <strong data-i18n="aChecker">PAIR checker</strong>checker
+        </button>
+        <button class="demo-acct" data-u="judge" data-role="judge">
+          <strong data-i18n="aJudge">テスト官 / Judge</strong>judge
+        </button>
+      </div>
+    </div>
+
+    <p class="login-note" data-i18n="note">※ デモ版 — すべて合成データ。実資金・実患者データは使用しません。<br>Demo build — synthetic data only, no real funds or patient data.</p>
+  </div>
+</main>
+<script src="login.js"></script>
+</body>
+</html>

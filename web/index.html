@@ -10,6 +10,7 @@
 <main class="app">
 
   <!-- Language toggle -->
+  <div id="roleBar" class="banner hidden"></div>
   <header class="topbar">
     <h1 class="brand"><span aria-hidden="true">🌸</span> <span data-i18n="brand">Ai Missy</span></h1>
     <div class="lang-switch" role="group" aria-label="Language">
@@ -109,6 +110,7 @@
         <button class="chip" data-say="膝が痛くて、買い物に行くのが大変でした。">膝が痛くて、買い物が大変…</button>
         <button class="chip" data-say="きのうの薬、忘れてしまいました。">薬を忘れてしまいました…</button>
       </div>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
       <blockquote id="transcript" class="transcript hidden"></blockquote>
       <div id="voiceAnalysis" class="voice-analysis hidden" aria-live="polite"></div>
     </div>
@@ -171,6 +173,30 @@
   </footer>
 </main>
 
-<script src="app.js?v=10"></script>
+<script>
+(function () {
+  try {
+    const s = JSON.parse(sessionStorage.getItem("aimissy_session") || "null");
+    if (!s || Date.now() - s.ts > 8 * 3600 * 1000) { location.replace("login.html"); return; }
+    window.AIMISSY_SESSION = s;
+    window.addEventListener("DOMContentLoaded", () => {
+      const bar = document.getElementById("roleBar");
+      if (!bar) return;
+      const roleLabels = { senior: ["利用者", "Senior"], family: ["家族", "Family"],
+        "pair-checker": ["PAIR checker", "PAIR checker"], judge: ["テスト官", "Judge"] };
+      const r = roleLabels[s.role] || [s.role, s.role];
+      bar.classList.remove("hidden");
+      bar.innerHTML = "👤 <strong>" + s.name + "</strong>（" + r[0] + "）" +
+        ' <button id="logoutBtn" style="margin-left:.5rem;min-height:40px;border:2px solid #b3405a;background:#fff;color:#b3405a;border-radius:999px;font-size:.95rem;padding:.2rem .8rem;cursor:pointer;">ログアウト</button>';
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        sessionStorage.removeItem("aimissy_session");
+        location.replace("login.html");
+      });
+    });
+  } catch (e) { location.replace("login.html"); }
+})();
+</script>
+<script src="app.js?v=11"></script>
+<script src="voice.js?v=1"></script>
 </body>
 </html>
