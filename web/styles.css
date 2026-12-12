@@ -169,3 +169,10 @@ body {
   border: 2px solid #c9c2b2; border-radius: 12px; background: var(--paper); cursor: pointer; padding: .5rem 1rem;
 }
 .looi-item em { font-style: normal; font-weight: bold; color: var(--primary); }
+
+.looi-shop { display: flex !important; flex-direction: row !important; gap: .5rem; }
+.looi-shop .looi-item {
+  flex: 1; font-family: inherit; -webkit-appearance: none; appearance: none;
+  background: var(--paper); border: 2px solid #c9c2b2; border-radius: 12px;
+  font-size: 1.05rem; color: var(--ink); justify-content: center;
+}

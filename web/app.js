@@ -20,7 +20,14 @@ const I18N = {
     sendNow: "いま送る", sentOk: "送りました ✓ （家族・薬局に記録されました）",
     auditTitle: "あんしん記録（監査ログ）",
     footnote: "※ デモ版 — Ai Missy (senior companion) × PAIR (clinical handoff). SusHi Tech Tokyo 2027.",
-    offline: "オフライン安心モード作動中 — 端末内で安全確認中"
+    offline: "オフライン安心モード作動中 — 端末内で安全確認中",
+    looiTitle: "$Looi ポイント", looiSub: "けんこうの習慣で Looi ポイントが たまるよ。※ ポイントは おかねに 変えられません。介護サービスは 購入できません（資格制）。",
+    leMeal: "ごはん記録 +1", leMeds: "おくすり確認 +2", leGuard: "安全な代わりを選んだ +3",
+    looiEarn: "ポイントをためる", looiShop: "ポイントと交換（お楽しみカタログ）", looiPts: "pt",
+    liPhoto: "家族写真", liSocks: "ソックス", liTea: "緑茶セット",
+    looiCare: "介護サービス（資格制・無料）", looiCareNote: "スポンサー提供。ポイントでは買えません。PAIR checker が資格を確認します。",
+    lcTransport: "クリニック送迎を頼む",
+    egfrTitle: "腎臓のチェック（きょうの値）", egfrNote: "※ 2021 CKD-EPI 計算 — 診断ではありません"
   },
   en: {
     brand: "Ai Missy", tabHome: "Home", tabMeal: "Meal Log", tabVoice: "Voice Diary", tabFamily: "Family", tabLooi: "Looi",
@@ -38,7 +45,14 @@ const I18N = {
     sendNow: "Send now", sentOk: "Sent ✓ (recorded for family & pharmacy)",
     auditTitle: "Safety record (audit log)",
     footnote: "Demo — Ai Missy (senior companion) × PAIR (clinical handoff). SusHi Tech Tokyo 2027.",
-    offline: "Offline safety mode active — verified on-device"
+    offline: "Offline safety mode active — verified on-device",
+    looiTitle: "$Looi points", looiSub: "Healthy habits earn Looi points. Points never convert to money. Care services cannot be purchased (eligibility-gated).",
+    leMeal: "Meal logged +1", leMeds: "Medicine confirmed +2", leGuard: "Chose the safe alternative +3",
+    looiEarn: "Earn points", looiShop: "Redeem points (fun catalogue)", looiPts: "pt",
+    liPhoto: "Family photo", liSocks: "Warm socks", liTea: "Green tea set",
+    looiCare: "Care services (eligibility-based, free)", looiCareNote: "Sponsor-funded. Cannot be bought with points. A PAIR checker confirms eligibility.",
+    lcTransport: "Request clinic transport",
+    egfrTitle: "Kidney check (today)", egfrNote: "2021 CKD-EPI calculation — not a diagnosis"
   }
 };
 
@@ -74,7 +88,7 @@ function evaluateFood(foodKey, dayTotals) {
   if (f.sodiumMg + dayTotals.sodiumMg > PATIENT.kLimits.sodiumMg) {
     rules.push({
       type: "BLOCK",
-      rule: "CKD-003 sodium limit",
+      rule: "CKD-003-SODIUM",
       detail: { ja: `塩分（ナトリウム）が多すぎます（+${f.sodiumMg}mg）。腎臓に負担がかかります。`,
                 en: `Sodium ${f.sodiumMg}mg exceeds today's CKD limit (${PATIENT.kLimits.sodiumMg}mg).` }
     });
@@ -82,7 +96,7 @@ function evaluateFood(foodKey, dayTotals) {
   if (f.potassiumMg + dayTotals.potassiumMg > PATIENT.kLimits.potassiumMg) {
     rules.push({
       type: "BLOCK",
-      rule: "CKD-007 potassium limit",
+      rule: "CKD-007-POTASSIUM",
       detail: { ja: `カリウムが多すぎます（+${f.potassiumMg}mg）。おくすりと組み合わせると危険です。`,
                 en: `Potassium ${f.potassiumMg}mg exceeds today's limit (${PATIENT.kLimits.potassiumMg}mg) with ACE inhibitor.` }
     });
@@ -220,14 +234,16 @@ function showGuardrail(foodKey) {
   box.classList.add(block ? "block" : "ok");
   $("grHeader").textContent = block ? (state.lang === "ja" ? "⛔ ちょっと待って！" : "⛔ Please wait!") : ("✅ " + f.name[state.lang]);
   $("grBody").innerHTML = verdicts.map((v) =>
-    `<p><strong>[${v.rule}]</strong> ${v.detail[state.lang]}</p>`).join("");
+    `<p><strong>[${esc(v.rule)}]</strong> ${esc(v.detail[state.lang])}</p>`).join("");
   $("grFootnote").textContent = state.lang === "ja"
     ? `この判断はルールベースで自動確認されました（推測ではありません）。端末内で記録し、薬局へ送れます。`
     : `Verified by deterministic rules — not model guesswork. Logged on-device and exportable to your pharmacy.`;
 
   state.day.meals.push(foodKey);
-  state.day.sodiumMg += f.sodiumMg;
-  state.day.potassiumMg += f.potassiumMg;
+  if (!block) {                       // blocked food adds nothing — matches core/guardrails.py
+    state.day.sodiumMg += f.sodiumMg;
+    state.day.potassiumMg += f.potassiumMg;
+  }
   renderHandoff();
   audit(block ? "GUARDRAIL-BLOCK" : "GUARDRAIL-PASS", f.name.en + ` (${f.sodiumMg}mg Na / ${f.potassiumMg}mg K)`);
 }
@@ -254,6 +270,8 @@ function toggleMic() {
   }).catch(() => analyseVoice(document.querySelector(".chip").dataset.say));
 }
 
+function esc(s) { const d = document.createElement("div"); d.textContent = String(s); return d.innerHTML; }
+
 function analyseVoice(text) {
   const tr = $("transcript");
   tr.classList.remove("hidden");
@@ -266,7 +284,7 @@ function analyseVoice(text) {
   const box = $("voiceAnalysis");
   box.classList.remove("hidden");
   box.innerHTML = "<h3>📋 " + (state.lang === "ja" ? "無感チェック結果" : "Passive analysis") + "</h3>" +
-    (hits.length ? hits.map((h) => `<p>• ${h[state.lang]}</p>`).join("")
+    (hits.length ? hits.map((h) => `<p>• ${esc(h[state.lang])}</p>`).join("")
                  : `<p>• ${state.lang === "ja" ? "大きな変化はありません" : "No significant changes"}</p>`);
   renderHandoff();
   audit("VOICE-FRAILTY", flags.join(",") || "clear");
@@ -383,5 +401,5 @@ function looiCareMsg(t) { const m = $("looiCareMsg"); m.textContent = t; m.class
 
 function renderAudit() {
   $("auditLog").innerHTML = state.audit.slice(0, 12).map((a) =>
-    `<li><time>${a.t}</time> — <strong>${a.rule}</strong> → ${a.outcome}</li>`).join("");
+    `<li><time>${esc(a.t)}</time> — <strong>${esc(a.rule)}</strong> → ${esc(a.outcome)}</li>`).join("");
 }

@@ -116,7 +116,9 @@ class LooiEngine:
         self._role(actor, "member")
         if not self.program_active:
             raise LooiError("PROGRAM_INACTIVE")
-        c = self.CATALOGUE[item]
+        c = self.CATALOGUE.get(item)
+        if c is None:
+            raise LooiError("UNKNOWN_ITEM")
         bal = self.points.get(member, 0)
         if bal < c["points"]:
             raise LooiError("INSUFFICIENT_POINTS")

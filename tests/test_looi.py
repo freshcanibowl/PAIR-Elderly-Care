@@ -69,3 +69,10 @@ class TestLooi(unittest.TestCase):
             e.earn("member", "member", "CARE_PLAN_REVIEW", {"confirmed_by_user": True})
         e.redeem("member", "member", "green-tea-set")   # exactly 30 pts
         self.assertEqual(e.points["member"], 45)
+
+    def test_unknown_item_fails_closed(self):
+        e = self._eng()
+        e.earn("member", "member", "MEAL_LOGGED", {"confirmed_by_user": True})
+        from core.looi import LooiError
+        with self.assertRaises(LooiError):
+            e.redeem("member", "member", "laptop")

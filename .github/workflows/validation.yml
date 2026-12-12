@@ -9,6 +9,14 @@ jobs:
         with: { python-version: "3.12" }
       - name: Deterministic core tests
         run: python -m unittest discover -s tests -v
+  api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: API integration tests (in-process live server)
+        run: python -m unittest tests.test_api -v
   web-syntax:
     runs-on: ubuntu-latest
     steps:
