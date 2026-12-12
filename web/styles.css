@@ -1,0 +1,162 @@
+/* Ai Missy senior demo — elder-first design system
+   Rules applied (ui-design skill): WCAG AA contrast, >=44px touch targets,
+   rem-based type, semantic HTML, mobile-first, aria-live feedback. */
+
+:root {
+  --ink: #1a1a2e;          /* near-black text on white: 16.5:1 */
+  --ink-soft: #44445c;     /* soft text: 7.9:1 on white */
+  --paper: #fffdf7;        /* warm paper bg */
+  --card: #ffffff;
+  --primary: #b3405a;      /* deep rose: 5.4:1 on white */
+  --primary-dark: #8e2e45;
+  --safe: #1d6e4a;         /* 5.6:1 */
+  --warn-bg: #fff3cd;
+  --warn-ink: #5c4400;     /* 7.2:1 on warn-bg */
+  --danger-bg: #fdecec;
+  --danger-ink: #8e1b1b;   /* 6.5:1 on danger-bg */
+  --safe-bg: #e9f6ef;
+  --radius: 18px;
+  --text-xl: 1.5rem;       /* 24px base for seniors */
+  --text-2xl: 2rem;
+  --text-lg: 1.25rem;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 18px; } /* bigger root = everything scales up */
+
+body {
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.app { max-width: 30rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+
+/* ---- top bar ---- */
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+.brand { font-size: var(--text-2xl); color: var(--primary); }
+.lang-switch { display: flex; gap: .25rem; }
+.lang-btn {
+  font-size: 1rem; padding: .5rem .75rem; min-height: 44px; min-width: 44px;
+  border: 2px solid var(--primary); border-radius: 999px; background: var(--card);
+  color: var(--primary); cursor: pointer;
+}
+.lang-btn.active { background: var(--primary); color: #fff; }
+
+/* ---- offline banner ---- */
+.banner {
+  background: var(--warn-bg); color: var(--warn-ink);
+  padding: .75rem 1rem; border-radius: var(--radius); font-size: var(--text-lg);
+  font-weight: bold; margin-bottom: .75rem;
+}
+
+/* ---- tabs ---- */
+.tabs { display: flex; gap: .25rem; margin-bottom: 1rem; }
+.tab {
+  flex: 1; min-height: 56px; font-size: 1.05rem; font-weight: bold;
+  border: none; border-radius: var(--radius) var(--radius) 0 0;
+  background: #e9e4d8; color: var(--ink-soft); cursor: pointer;
+}
+.tab.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+/* ---- panels & cards ---- */
+.panel { display: none; }
+.panel.active { display: block; }
+.card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 1.25rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.card h2 { font-size: var(--text-xl); margin-bottom: .75rem; color: var(--ink); }
+.panel-title { font-size: var(--text-xl); margin-bottom: 1rem; }
+
+/* ---- greeting ---- */
+.greeting-text { font-size: var(--text-xl); font-weight: bold; }
+.greeting-sub { color: var(--ink-soft); font-size: var(--text-lg); }
+
+/* ---- big buttons (senior touch targets) ---- */
+.quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-bottom: 1.25rem; }
+.big-btn {
+  min-height: 88px; border: 3px solid var(--primary); border-radius: var(--radius);
+  background: var(--card); color: var(--primary); font-size: var(--text-lg); font-weight: bold;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
+  cursor: pointer; touch-action: manipulation;
+}
+.big-btn:active { background: var(--primary); color: #fff; }
+.big-btn.wide { width: 100%; flex-direction: row; min-height: 64px; }
+.big-icon { font-size: 2rem; }
+
+/* ---- medication ---- */
+.med-list { list-style: none; }
+.med-list li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: var(--text-lg); }
+.med-name { flex: 1; }
+.pill-btn {
+  min-height: 56px; min-width: 96px; font-size: 1.1rem; font-weight: bold;
+  border: 2px solid var(--safe); border-radius: 12px; background: var(--safe-bg);
+  color: var(--safe); cursor: pointer;
+}
+.pill-btn:disabled { background: var(--safe); color: #fff; border-color: var(--safe); }
+
+/* ---- meal grid ---- */
+.picker-label { font-size: var(--text-lg); margin-bottom: .75rem; }
+.meal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+.meal-btn {
+  min-height: 72px; font-size: 1.15rem; border: 2px solid #c9c2b2; border-radius: var(--radius);
+  background: var(--paper); cursor: pointer; display: flex; align-items: center; gap: .5rem;
+  justify-content: center; padding: .5rem;
+}
+.meal-btn:active { border-color: var(--primary); background: #fbeef1; }
+
+/* ---- guardrail result ---- */
+.guardrail { border-radius: var(--radius); padding: 1.25rem; margin-top: 1rem; font-size: var(--text-lg); }
+.guardrail.block { background: var(--danger-bg); color: var(--danger-ink); border: 3px solid var(--danger-ink); }
+.guardrail.caution { background: var(--warn-bg); color: var(--warn-ink); border: 3px solid var(--warn-ink); }
+.guardrail.ok { background: var(--safe-bg); color: var(--safe); border: 3px solid var(--safe); }
+.gr-header { font-weight: bold; font-size: var(--text-xl); margin-bottom: .5rem; }
+.gr-body p { margin-bottom: .4rem; }
+.gr-footnote { margin-top: .75rem; font-size: 1rem; opacity: .85; }
+
+/* ---- voice ---- */
+.voice-card { text-align: center; }
+.mic-btn {
+  width: 96px; height: 96px; border-radius: 50%; border: none;
+  background: var(--primary); color: #fff; font-size: 2.5rem; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(179,64,90,.4);
+}
+.mic-btn.recording { background: var(--danger-ink); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+.mic-status { margin: .75rem 0; font-size: var(--text-lg); color: var(--ink-soft); }
+.sample-chips { display: flex; flex-direction: column; gap: .5rem; margin: 1rem 0; }
+.chip {
+  min-height: 52px; font-size: 1.05rem; border: 2px dashed var(--ink-soft);
+  border-radius: 12px; background: var(--paper); cursor: pointer; padding: .5rem 1rem;
+}
+.transcript {
+  font-size: var(--text-lg); background: var(--paper); border-left: 4px solid var(--primary);
+  padding: .75rem 1rem; margin: 1rem 0; text-align: left;
+}
+.voice-analysis { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 1rem; text-align: left; }
+.voice-analysis h3 { margin-bottom: .5rem; font-size: var(--text-xl); }
+
+/* ---- family / handoff ---- */
+.fam-sub { color: var(--ink-soft); font-size: var(--text-lg); margin-bottom: 1rem; }
+.handoff { background: var(--paper); border: 2px solid #c9c2b2; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+.handoff-line { font-size: 1.1rem; margin-bottom: .4rem; }
+.send-confirm { color: var(--safe); font-weight: bold; font-size: var(--text-lg); margin-top: .75rem; }
+.audit-log { list-style: none; font-size: 1rem; color: var(--ink-soft); }
+.audit-log li { padding: .3rem 0; border-bottom: 1px dashed #ddd6c6; }
+
+.footnote { text-align: center; color: var(--ink-soft); font-size: .95rem; margin-top: 2rem; }
+.hidden { display: none !important; }
+
+@media (min-width: 480px) {
+  .app { max-width: 34rem; }
+  .meal-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---- eGFR snapshot + receipt (merged from pair-renal-care & handoff-graph) ---- */
+.egfr-value { font-size: 1.4rem; font-weight: bold; color: var(--ink); }
+.egfr-flag { color: var(--danger-ink); font-weight: bold; font-size: 1.1rem; margin-top: .35rem; }
+.receipt-line { color: var(--safe); font-size: 1.05rem; margin-top: .5rem; }
+.audit-note { color: var(--ink-soft); font-size: .95rem; }

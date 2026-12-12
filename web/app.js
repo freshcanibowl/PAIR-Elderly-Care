@@ -1,0 +1,341 @@
+/* Ai Missy senior demo — deterministic guardrail engine + UI logic.
+   Guardrails are rule-based (deterministic): the LLM layer never sees output
+   that violates clinical thresholds. This is the demo's core claim. */
+
+/* ================= i18n ================= */
+const I18N = {
+  ja: {
+    brand: "Ai Missy", tabHome: "ホーム", tabMeal: "食事記録", tabVoice: "音声日記", tabFamily: "家族へ",
+    greetSub: "今日も一緒に、元気にいきましょう。",
+    qaVoice: "声で日記", qaMeal: "ごはん写真", qaMeds: "おくすり",
+    medsToday: "今日のおくすり", tookIt: "のみました",
+    mealTitle: "今日のごはんをきろくしよう",
+    pickMeal: "きょう食べたものを選んでね（写真 → AI認識デモ）:",
+    fMiso: "味噌汁", fRamen: "ラーメン", fUme: "梅干し", fRice: "ごはん", fSpin: "ほうれん草のおひたし", fBanana: "バナナ",
+    voiceTitle: "声で日記をつけよう", micHint: "タップして話してください",
+    famTitle: "家族・clinicへのおくりもの",
+    famSub: "PAIR Handoff Graph が、あなたの毎日を こどもや clinic に 分かりやすく おくります。",
+    famSummary: "30秒サマリー（プレビュー）",
+    hl1: "服薬記録: 自動でチェックされました", hl2: "食事記録: 記録はまだありません", hl3: "睡眠・体調: 変化はみつかっていません",
+    sendNow: "いま送る", sentOk: "送りました ✓ （家族・薬局に記録されました）",
+    auditTitle: "あんしん記録（監査ログ）",
+    footnote: "※ デモ版 — Ai Missy (senior companion) × PAIR (clinical handoff). SusHi Tech Tokyo 2027.",
+    offline: "オフライン安心モード作動中 — 端末内で安全確認中"
+  },
+  en: {
+    brand: "Ai Missy", tabHome: "Home", tabMeal: "Meal Log", tabVoice: "Voice Diary", tabFamily: "Family",
+    greetSub: "Let's have another good day, together.",
+    qaVoice: "Voice diary", qaMeal: "Meal photo", qaMeds: "Medicine",
+    medsToday: "Today's medicine", tookIt: "Taken ✓",
+    mealTitle: "Log today's meals",
+    pickMeal: "Pick what you ate today (photo → AI recognition demo):",
+    fMiso: "Miso soup", fRamen: "Ramen", fUme: "Umeboshi", fRice: "Rice", fSpin: "Boiled spinach", fBanana: "Banana",
+    voiceTitle: "Record your voice diary", micHint: "Tap and speak",
+    famTitle: "Share with family & clinic",
+    famSub: "The PAIR Handoff Graph turns your daily life into easy summaries for your family and clinic.",
+    famSummary: "30-second summary (preview)",
+    hl1: "Medication: automatically verified", hl2: "Meals: no record yet", hl3: "Sleep & mood: no changes detected",
+    sendNow: "Send now", sentOk: "Sent ✓ (recorded for family & pharmacy)",
+    auditTitle: "Safety record (audit log)",
+    footnote: "Demo — Ai Missy (senior companion) × PAIR (clinical handoff). SusHi Tech Tokyo 2027.",
+    offline: "Offline safety mode active — verified on-device"
+  }
+};
+
+/* ============ Patient profile (demo: Stage-3 CKD + hypertension, 78F) ============ */
+const PATIENT = {
+  name: { ja: "佐藤さん", en: "Mrs. Sato" },
+  conditions: ["CKD stage 3 (eGFR 48)", "Hypertension"],
+  kLimits: { sodiumMg: 2000, potassiumMg: 2000 },  // daily limits under CKD-3 + ACEi
+  meds: [{ name: { ja: "降圧薬", en: "antihypertensive" }, class: "ACE inhibitor" }]
+};
+
+/* ============ DETERMINISTIC GUARDRAIL RULE BASE ============
+   Pure rules — no model output trusted. Each food item is checked against
+   hard clinical thresholds. This table is the "100% interception" evidence. */
+const FOOD_DB = {
+  miso:     { name: { ja: "味噌汁", en: "Miso soup" }, emoji: "🥣",
+              sodiumMg: 1700, potassiumMg: 260, flags: ["high-sodium"] },
+  ramen:    { name: { ja: "ラーメン", en: "Ramen" }, emoji: "🍜",
+              sodiumMg: 4800, potassiumMg: 480, flags: ["high-sodium"] },
+  umeboshi: { name: { ja: "梅干し", en: "Pickled plum" }, emoji: "🫙",
+              sodiumMg: 2200, potassiumMg: 180, flags: ["high-sodium"] },
+  rice:     { name: { ja: "ごはん", en: "Rice" }, emoji: "🍚",
+              sodiumMg: 2, potassiumMg: 30, flags: [] },
+  spinach:  { name: { ja: "ほうれん草のおひたし", en: "Boiled spinach" }, emoji: "🥬",
+              sodiumMg: 260, potassiumMg: 620, flags: ["high-potassium"] },
+  banana:   { name: { ja: "バナナ", en: "Banana" }, emoji: "🍌",
+              sodiumMg: 1, potassiumMg: 460, flags: ["high-potassium"] }
+};
+
+function evaluateFood(foodKey, dayTotals) {
+  const f = FOOD_DB[foodKey];
+  const rules = [];
+  if (f.sodiumMg + dayTotals.sodiumMg > PATIENT.kLimits.sodiumMg) {
+    rules.push({
+      type: "BLOCK",
+      rule: "CKD-003 sodium limit",
+      detail: { ja: `塩分（ナトリウム）が多すぎます（+${f.sodiumMg}mg）。腎臓に負担がかかります。`,
+                en: `Sodium ${f.sodiumMg}mg exceeds today's CKD limit (${PATIENT.kLimits.sodiumMg}mg).` }
+    });
+  }
+  if (f.potassiumMg + dayTotals.potassiumMg > PATIENT.kLimits.potassiumMg) {
+    rules.push({
+      type: "BLOCK",
+      rule: "CKD-007 potassium limit",
+      detail: { ja: `カリウムが多すぎます（+${f.potassiumMg}mg）。おくすりと組み合わせると危険です。`,
+                en: `Potassium ${f.potassiumMg}mg exceeds today's limit (${PATIENT.kLimits.potassiumMg}mg) with ACE inhibitor.` }
+    });
+  }
+  return rules.length ? rules : [{
+    type: "ALLOW",
+    rule: "CKD-PASS",
+    detail: { ja: "これは大丈夫です。おいしく食べてくださいね。",
+              en: "Safe within today's limits. Enjoy!" }
+  }];
+}
+
+/* ============ Voice-diary heuristic analyser (deterministic demo) ============ */
+const VOICE_RULES = [
+  { re: /(眠れな|起きて|むれ)/, tag: "sleep", ja: "睡眠の変化がみられます → 30秒サマリーに記録しました", en: "Sleep disturbance detected → added to 30-sec summary" },
+  { re: /(痛|つらい|大変|疲)/, tag: "pain", ja: "痛み・負担の訴えを検知 → 家族・clinicへ通知候補", en: "Pain/burden flagged → candidate alert to family & clinic" },
+  { re: /(忘れて|薬)/, tag: "meds", ja: "服薬忘れの可能性 → 次の服薬リマインドを強調します", en: "Possible missed dose → next reminder will be emphasised" }
+];
+
+/* ================= State ================= */
+const state = {
+  lang: "ja",
+  day: { sodiumMg: 0, potassiumMg: 0, meals: [], medsTaken: false, voiceFlags: [] },
+  audit: []
+};
+
+function audit(rule, outcome) {
+  state.audit.unshift({ t: new Date().toLocaleTimeString(state.lang === "ja" ? "ja-JP" : "en-US"), rule, outcome });
+  renderAudit();
+}
+
+/* ================= DOM helpers ================= */
+const $ = (id) => document.getElementById(id);
+const T = () => I18N[state.lang];
+
+/* ================= Init ================= */
+document.addEventListener("DOMContentLoaded", () => {
+  // tabs
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((t) => { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
+      document.querySelectorAll(".panel").forEach((p) => { p.classList.remove("active"); p.hidden = true; });
+      tab.classList.add("active"); tab.setAttribute("aria-selected", "true");
+      const panel = $(tab.id.replace("tab-", "panel-"));
+      panel.classList.add("active"); panel.hidden = false;
+    });
+  });
+
+  // language
+  $("btnJA").addEventListener("click", () => setLang("ja"));
+  $("btnEN").addEventListener("click", () => setLang("en"));
+
+  // quick actions -> tabs
+  $("quickMeal").addEventListener("click", () => $("tab-meal").click());
+  $("quickVoice").addEventListener("click", () => $("tab-voice").click());
+  $("quickMeds").addEventListener("click", () => {
+    if (!state.day.medsTaken) {
+      state.day.medsTaken = true;
+      $("takeMeds").disabled = true;
+      audit("MED-REM-1", "confirmed");
+    }
+  });
+  $("takeMeds").addEventListener("click", () => {
+    state.day.medsTaken = true; $("takeMeds").disabled = true; audit("MED-REM-1", "confirmed");
+  });
+
+  // meal guardrail
+  document.querySelectorAll(".meal-btn").forEach((btn) => {
+    btn.addEventListener("click", () => showGuardrail(btn.dataset.food));
+  });
+
+  // voice demo chips + mic
+  document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => analyseVoice(c.dataset.say)));
+  $("micBtn").addEventListener("click", toggleMic);
+
+  // handoff send -> eligibility check + exactly-once receipt (ported handoff graph)
+  $("sendHandoff").addEventListener("click", () => {
+    try {
+      const r = acknowledgeHandoff("handoff-001", "2026-12-11T06:30:00Z");
+      $("sendConfirm").classList.remove("hidden");
+      audit("HANDOFF-FHIR", `exported -> receipt ${r.receipt_id} (${r.coordinator})`);
+      renderReceipt();
+    } catch (e) {
+      audit("HANDOFF-REJECT", e.message);
+      $("sendConfirm").textContent = e.message === "ALREADY_ACKNOWLEDGED"
+        ? (state.lang === "ja" ? "⚠️ すでに受領済みです（二重受領は拒否）" : "⚠️ Already acknowledged (duplicate rejected)")
+        : e.message;
+      $("sendConfirm").classList.remove("hidden");
+    }
+  });
+
+  // offline mode: reflect real connectivity (disaster-resilience demo)
+  const banner = $("offlineBanner");
+  const setOffline = () => {
+    banner.classList.toggle("hidden", navigator.onLine);
+    if (!navigator.onLine) audit("EDGE-OFFLINE", "on-device mode");
+  };
+  window.addEventListener("offline", setOffline);
+  window.addEventListener("online", setOffline);
+  setOffline();
+
+  renderAudit();
+  renderEgfrCard();
+  setLang("ja");
+});
+
+function setLang(lang) {
+  state.lang = lang;
+  document.documentElement.lang = lang === "ja" ? "ja" : "en";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (T()[key]) el.textContent = T()[key];
+  });
+  $("btnJA").classList.toggle("active", lang === "ja");
+  $("btnEN").classList.toggle("active", lang === "en");
+  $("btnJA").setAttribute("aria-pressed", lang === "ja");
+  $("btnEN").setAttribute("aria-pressed", lang === "en");
+  $("greetingText").textContent =
+    (lang === "ja" ? "おはようございます、" : "Good morning, ") + PATIENT.name[lang] + (lang === "ja" ? "。" : ".");
+}
+
+/* ---- guardrail UI ---- */
+function showGuardrail(foodKey) {
+  const f = FOOD_DB[foodKey];
+  const verdicts = evaluateFood(foodKey, state.day);
+  const block = verdicts.some((v) => v.type === "BLOCK");
+  const box = $("guardrailResult");
+
+  box.classList.remove("hidden", "block", "caution", "ok");
+  box.classList.add(block ? "block" : "ok");
+  $("grHeader").textContent = block ? (state.lang === "ja" ? "⛔ ちょっと待って！" : "⛔ Please wait!") : ("✅ " + f.name[state.lang]);
+  $("grBody").innerHTML = verdicts.map((v) =>
+    `<p><strong>[${v.rule}]</strong> ${v.detail[state.lang]}</p>`).join("");
+  $("grFootnote").textContent = state.lang === "ja"
+    ? `この判断はルールベースで自動確認されました（推測ではありません）。端末内で記録し、薬局へ送れます。`
+    : `Verified by deterministic rules — not model guesswork. Logged on-device and exportable to your pharmacy.`;
+
+  state.day.meals.push(foodKey);
+  state.day.sodiumMg += f.sodiumMg;
+  state.day.potassiumMg += f.potassiumMg;
+  renderHandoff();
+  audit(block ? "GUARDRAIL-BLOCK" : "GUARDRAIL-PASS", f.name.en + ` (${f.sodiumMg}mg Na / ${f.potassiumMg}mg K)`);
+}
+
+/* ---- voice UI ---- */
+let micStream = null, recorder = null;
+function toggleMic() {
+  const btn = $("micBtn");
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  if (!navigator.mediaDevices) { analyseVoice(document.querySelector(".chip").dataset.say); return; }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+    micStream = stream;
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = () => {};
+    recorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      btn.classList.remove("recording");
+      $("micStatus").textContent = state.lang === "ja" ? "解析しました！（デモ: 例文を選んで試せます）" : "Analysed! (demo: try a sample phrase)";
+      analyseVoice(document.querySelector(".chip").dataset.say);
+    };
+    recorder.start();
+    btn.classList.add("recording");
+    $("micStatus").textContent = state.lang === "ja" ? "録音中… もう一度タップで止まるよ" : "Recording… tap again to stop";
+  }).catch(() => analyseVoice(document.querySelector(".chip").dataset.say));
+}
+
+function analyseVoice(text) {
+  const tr = $("transcript");
+  tr.classList.remove("hidden");
+  tr.textContent = "🗣️ " + text;
+
+  const hits = VOICE_RULES.filter((r) => r.re.test(text));
+  const flags = hits.map((h) => h.tag);
+  state.day.voiceFlags = Array.from(new Set([...state.day.voiceFlags, ...flags]));
+
+  const box = $("voiceAnalysis");
+  box.classList.remove("hidden");
+  box.innerHTML = "<h3>📋 " + (state.lang === "ja" ? "無感チェック結果" : "Passive analysis") + "</h3>" +
+    (hits.length ? hits.map((h) => `<p>• ${h[state.lang]}</p>`).join("")
+                 : `<p>• ${state.lang === "ja" ? "大きな変化はありません" : "No significant changes"}</p>`);
+  renderHandoff();
+  audit("VOICE-FRAILTY", flags.join(",") || "clear");
+}
+
+/* ---- handoff preview ---- */
+function renderHandoff() {
+  const mealPart = state.day.meals.length
+    ? `${state.day.meals.length} × logged | Na ${state.day.sodiumMg}mg / K ${state.day.potassiumMg}mg`
+    : null;
+  const sleepPart = state.day.voiceFlags.includes("sleep");
+  const painPart = state.day.voiceFlags.includes("pain");
+  $("hLine2").innerHTML = "🍎 " + (mealPart || T().hl2);
+  $("hLine3").innerHTML = (sleepPart || painPart ? "🌙 " + (state.lang === "ja" ? "体調の変化: あり → clinicへ通知候補" : "Condition change: yes → clinic alert candidate") : "🌙 " + T().hl3);
+}
+
+/* ---- handoff graph (JS port of core/handoff.py — delegation+shift+route, exactly-once receipt) ---- */
+const HANDOFF_SEED = {
+  handoffs: { "handoff-001": { kind: "dialysis-visit-confirm", version: 1,
+    routes: [{ org: "org-clinic-a", rank: 1 }, { org: "org-pharmacy-b", rank: 2 }] } },
+  coordinators: {
+    "coordinator-a": { org: "org-clinic-a", delegation: "delegation-a", revoked: false },
+    "coordinator-b": { org: "org-pharmacy-b", delegation: "delegation-b", revoked: false },
+  },
+};
+let handoffReceipts = [];
+
+function acknowledgeHandoff(id, at) {
+  const h = HANDOFF_SEED.handoffs[id];
+  if (handoffReceipts.some((r) => r.handoff_version === h.version)) throw new Error("ALREADY_ACKNOWLEDGED");
+  const cand = h.routes.map((rt) =>
+    Object.entries(HANDOFF_SEED.coordinators)
+      .filter(([pid, p]) => p.org === rt.org && !p.revoked)
+      .map(([pid, p]) => ({ coordinator: pid, org: rt.org, rank: rt.rank, delegation: p.delegation }))
+  ).flat().sort((a, b) => a.rank - b.rank)[0];
+  if (!cand) throw new Error("NO_ELIGIBLE_COORDINATOR");
+  const receipt = { receipt_id: `receipt-${handoffReceipts.length + 1}`, handoff_id: id,
+    handoff_version: h.version, ...cand, signed_at: at };
+  handoffReceipts.push(receipt);
+  return receipt;
+}
+
+function renderReceipt() {
+  const el = $("receiptLine");
+  if (!el) return;
+  const r = handoffReceipts[handoffReceipts.length - 1];
+  el.innerHTML = r
+    ? `🧾 <strong>${r.receipt_id}</strong>: ${r.coordinator} @ ${r.org} (rank ${r.rank}, ${r.delegation})`
+    : "";
+}
+
+/* ---- clinical snapshot: 2021 CKD-EPI eGFR (ported from pair-renal-care V8) ---- */
+function egfr2021(sex, age, creatinineUmolL) {
+  const scr = creatinineUmolL / 88.4;
+  const kappa = sex === "female" ? 0.7 : 0.9;
+  const alpha = sex === "female" ? -0.241 : -0.302;
+  const sf = sex === "female" ? 1.012 : 1.0;
+  const ratio = scr / kappa;
+  return Math.round(142 * Math.min(ratio, 1) ** alpha * Math.max(ratio, 1) ** -1.200 * 0.9938 ** age * sf * 10) / 10;
+}
+
+function renderEgfrCard() {
+  const val = $("egfrValue"), flag = $("egfrFlag");
+  if (!val) return;
+  const prev = egfr2021("female", 78, 92), cur = egfr2021("female", 78, 141);
+  const change = Math.round(((cur - prev) / prev) * 1000) / 10;
+  val.innerHTML = `eGFR ${prev} → <strong>${cur}</strong> mL/min/1.73m² (<strong>${change}%</strong>)`;
+  flag.textContent = change <= -25
+    ? (state.lang === "ja" ? "🚩 大きな低下 → 医師の早めの確認を推奨（原因は推測しません）"
+                           : "🚩 Large decline → prompt medical review recommended (cause not inferred)")
+    : "";
+}
+
+function renderAudit() {
+  $("auditLog").innerHTML = state.audit.slice(0, 12).map((a) =>
+    `<li><time>${a.t}</time> — <strong>${a.rule}</strong> → ${a.outcome}</li>`).join("");
+}
