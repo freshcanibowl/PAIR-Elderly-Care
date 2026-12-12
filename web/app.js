@@ -27,7 +27,8 @@ const I18N = {
     liPhoto: "家族写真", liSocks: "ソックス", liTea: "緑茶セット",
     looiCare: "介護サービス（資格制・無料）", looiCareNote: "スポンサー提供。ポイントでは買えません。PAIR checker が資格を確認します。",
     lcTransport: "クリニック送迎を頼む",
-    egfrTitle: "腎臓のチェック（きょうの値）", egfrNote: "※ 2021 CKD-EPI 計算 — 診断ではありません"
+    egfrTitle: "腎臓のチェック（きょうの値）", egfrNote: "※ 2021 CKD-EPI 計算 — 診断ではありません",
+    btnWeekly: "📅 今月の健康まとめ", btnCheckup: "🏥 健康診断を予約する"
   },
   en: {
     brand: "Ai Missy", tabHome: "Home", tabMeal: "Meal Log", tabVoice: "Voice Diary", tabFamily: "Family", tabLooi: "Looi",
@@ -52,7 +53,8 @@ const I18N = {
     liPhoto: "Family photo", liSocks: "Warm socks", liTea: "Green tea set",
     looiCare: "Care services (eligibility-based, free)", looiCareNote: "Sponsor-funded. Cannot be bought with points. A PAIR checker confirms eligibility.",
     lcTransport: "Request clinic transport",
-    egfrTitle: "Kidney check (today)", egfrNote: "2021 CKD-EPI calculation — not a diagnosis"
+    egfrTitle: "Kidney check (today)", egfrNote: "2021 CKD-EPI calculation — not a diagnosis",
+    btnWeekly: "📅 Monthly health summary", btnCheckup: "🏥 Book a health check-up"
   }
 };
 
@@ -168,8 +170,8 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => showGuardrail(btn.dataset.food));
   });
 
-  // voice demo chips + mic
-  document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => analyseVoice(c.dataset.say)));
+  // voice demo chips + mic (exclude Missy tool buttons — they have their own handlers)
+  document.querySelectorAll(".chip[data-say]").forEach((c) => c.addEventListener("click", () => analyseVoice(c.dataset.say)));
   $("micBtn").addEventListener("click", toggleMic);
 
   // handoff send -> eligibility check + exactly-once receipt (ported handoff graph)

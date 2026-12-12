@@ -101,6 +101,7 @@
   <section id="panel-voice" class="panel" role="tabpanel" aria-labelledby="tab-voice" hidden>
     <h2 class="panel-title" data-i18n="voiceTitle">声で日記をつけよう</h2>
     <div class="card voice-card">
+      <img src="assets/missy.png" alt="Ai Missy" class="missy-avatar">
       <button class="mic-btn" id="micBtn" aria-label="Start voice diary">
         <span aria-hidden="true">🎤</span>
       </button>
@@ -111,6 +112,10 @@
         <button class="chip" data-say="きのうの薬、忘れてしまいました。">薬を忘れてしまいました…</button>
       </div>
       <div id="chatLog" class="chat-log" aria-live="polite"></div>
+      <div class="missy-tools">
+        <button class="chip" id="btnWeekly" data-i18n="btnWeekly">📅 今月の健康まとめ</button>
+        <button class="chip" id="btnCheckup" data-i18n="btnCheckup">🏥 健康診断を予約する</button>
+      </div>
       <blockquote id="transcript" class="transcript hidden"></blockquote>
       <div id="voiceAnalysis" class="voice-analysis hidden" aria-live="polite"></div>
     </div>
@@ -183,7 +188,7 @@
       const bar = document.getElementById("roleBar");
       if (!bar) return;
       const roleLabels = { senior: ["利用者", "Senior"], family: ["家族", "Family"],
-        "pair-checker": ["PAIR checker", "PAIR checker"], judge: ["テスト官", "Judge"] };
+        clinic: ["クリニック", "Clinic"], doctor: ["ドクター", "Doctor"] };
       const r = roleLabels[s.role] || [s.role, s.role];
       bar.classList.remove("hidden");
       bar.innerHTML = "👤 <strong>" + s.name + "</strong>（" + r[0] + "）" +

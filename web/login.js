@@ -2,20 +2,20 @@
 const DEMO_ACCOUNTS = {
   sato:    { password: "demo123", role: "senior",       name: { ja: "佐藤さん", en: "Mrs. Sato" } },
   kinjo:   { password: "demo123", role: "family",       name: { ja: "金子さん（娘）", en: "Ms. Kaneko (daughter)" } },
-  checker: { password: "demo123", role: "pair-checker", name: { ja: "薬局チェッカー", en: "Pharmacy checker" } },
-  judge:   { password: "demo123", role: "judge",        name: { ja: "テスト官", en: "Judge / Tester" } },
+  "tanaka-clinic": { password: "demo123", role: "clinic", name: { ja: "田中クリニック", en: "Tanaka Clinic" } },
+  "dr-sato":       { password: "demo123", role: "doctor", name: { ja: "佐藤 doctor", en: "Dr. Sato" } },
 };
 
 const I18N = {
   ja: { sub: "シニアヘルスコンパニオン — ログイン", user: "ユーザーID", pass: "パスワード", go: "ログイン",
         demoTitle: "🧪 テスト官用デモアカウント", demoSub: "下のボタンを押すと自動入力されます（パスワード: demo123）",
-        aSenior: "利用者（シニア）", aFamily: "家族", aChecker: "PAIR checker", aJudge: "テスト官 / Judge",
+        aSenior: "利用者（シニア）", aFamily: "家族", aClinic: "クリニック / 病院", aDoctor: "ドクター",
         note: "※ デモ版 — すべて合成データ。実資金・実患者データは使用しません。",
         errRequired: "ユーザーIDとパスワードを入れてください",
         errWrong: "ユーザーIDかパスワードが違います（デモ: demo123）" },
   en: { sub: "Senior Health Companion — Login", user: "User ID", pass: "Password", go: "Log in",
         demoTitle: "🧪 Demo accounts for testers", demoSub: "Tap a card to pre-fill (password: demo123)",
-        aSenior: "Senior user", aFamily: "Family", aChecker: "PAIR checker", aJudge: "Judge / Tester",
+        aSenior: "Senior user", aFamily: "Family", aClinic: "Clinic / Hospital", aDoctor: "Doctor",
         note: "Demo build — synthetic data only, no real funds or patient data.",
         errRequired: "Please enter user ID and password",
         errWrong: "Wrong user ID or password (demo: demo123)" }
