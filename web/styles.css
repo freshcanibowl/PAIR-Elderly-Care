@@ -160,3 +160,12 @@ body {
 .egfr-flag { color: var(--danger-ink); font-weight: bold; font-size: 1.1rem; margin-top: .35rem; }
 .receipt-line { color: var(--safe); font-size: 1.05rem; margin-top: .5rem; }
 .audit-note { color: var(--ink-soft); font-size: .95rem; }
+
+/* ---- $Looi tab ---- */
+.looi-balance { font-size: 1.6rem; margin-bottom: .75rem; color: var(--primary); }
+.looi-earn, .looi-shop { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; }
+.looi-item {
+  min-height: 56px; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center;
+  border: 2px solid #c9c2b2; border-radius: 12px; background: var(--paper); cursor: pointer; padding: .5rem 1rem;
+}
+.looi-item em { font-style: normal; font-weight: bold; color: var(--primary); }

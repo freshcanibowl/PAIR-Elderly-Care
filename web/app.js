@@ -5,7 +5,7 @@
 /* ================= i18n ================= */
 const I18N = {
   ja: {
-    brand: "Ai Missy", tabHome: "ホーム", tabMeal: "食事記録", tabVoice: "音声日記", tabFamily: "家族へ",
+    brand: "Ai Missy", tabHome: "ホーム", tabMeal: "食事記録", tabVoice: "音声日記", tabFamily: "家族へ", tabLooi: "Looi",
     greetSub: "今日も一緒に、元気にいきましょう。",
     qaVoice: "声で日記", qaMeal: "ごはん写真", qaMeds: "おくすり",
     medsToday: "今日のおくすり", tookIt: "のみました",
@@ -23,7 +23,7 @@ const I18N = {
     offline: "オフライン安心モード作動中 — 端末内で安全確認中"
   },
   en: {
-    brand: "Ai Missy", tabHome: "Home", tabMeal: "Meal Log", tabVoice: "Voice Diary", tabFamily: "Family",
+    brand: "Ai Missy", tabHome: "Home", tabMeal: "Meal Log", tabVoice: "Voice Diary", tabFamily: "Family", tabLooi: "Looi",
     greetSub: "Let's have another good day, together.",
     qaVoice: "Voice diary", qaMeal: "Meal photo", qaMeds: "Medicine",
     medsToday: "Today's medicine", tookIt: "Taken ✓",
@@ -173,6 +173,11 @@ document.addEventListener("DOMContentLoaded", () => {
       $("sendConfirm").classList.remove("hidden");
     }
   });
+
+  // looi tab
+  document.querySelectorAll("[data-earn]").forEach((b) => b.addEventListener("click", () => looiEarn(b.dataset.earn)));
+  document.querySelectorAll(".looi-item").forEach((b) => b.addEventListener("click", () => looiRedeem(b.dataset.item)));
+  $("looiTransport").addEventListener("click", looiCare);
 
   // offline mode: reflect real connectivity (disaster-resilience demo)
   const banner = $("offlineBanner");
@@ -334,6 +339,47 @@ function renderEgfrCard() {
                            : "🚩 Large decline → prompt medical review recommended (cause not inferred)")
     : "";
 }
+
+/* ---- $Looi rewards (JS mirror of core/looi.py — dual-unit, care never purchasable) ---- */
+const LOOI = {
+  POINTS: { MEAL_LOGGED: 1, MEDICATION_CONFIRMED: 2, GUARDRAIL_FOLLOWED: 3 },
+  CATALOGUE: { "photo-print": 10, "warm-socks": 20, "green-tea-set": 30 },
+  balance: 0, eligible: false,
+};
+function looiEarn(activity) {
+  const pts = LOOI.POINTS[activity];
+  if (!pts) return;
+  LOOI.balance += pts;
+  renderLooi();
+  audit("LOOI-EARN", activity + " +" + pts + "pt");
+  looiMsg(state.lang === "ja" ? `+${pts}pt たまりました！` : `+${pts}pt earned!`);
+}
+function looiRedeem(item) {
+  const cost = LOOI.CATALOGUE[item];
+  if (LOOI.balance < cost) {
+    looiMsg(state.lang === "ja" ? `ポイントが たりません（${cost}pt 必要）` : `Not enough points (${cost}pt needed)`);
+    return;
+  }
+  LOOI.balance -= cost;
+  renderLooi();
+  audit("LOOI-REDEEM", item + " -" + cost + "pt");
+  looiMsg(state.lang === "ja" ? "交換しました！" : "Redeemed!");
+}
+function looiCare() {
+  // mirrors core/looi.py reserve_care_service: eligibility-gated, 0 points charged
+  if (!LOOI.eligible) {
+    audit("LOOI-CARE-REJECT", "NOT_ELIGIBLE (fails closed even with points)");
+    looiCareMsg(state.lang === "ja"
+      ? "⚠️ まず PAIR checker に資格を確認してもらってね（ポイントがあっても買えません）"
+      : "⚠️ Eligibility must be confirmed by a PAIR checker first (points cannot buy this)");
+    return;
+  }
+  audit("LOOI-CARE-RESERVE", "transport RESERVED, sponsor pays, 0pt charged");
+  looiCareMsg(state.lang === "ja" ? "✅ 予約しました（スポンサー負担・ポイント 0）" : "✅ Reserved (sponsor-funded, 0 points charged)");
+}
+function renderLooi() { $("looiBalance").textContent = LOOI.balance; }
+function looiMsg(t) { const m = $("looiMsg"); m.textContent = t; m.classList.remove("hidden"); }
+function looiCareMsg(t) { const m = $("looiCareMsg"); m.textContent = t; m.classList.remove("hidden"); }
 
 function renderAudit() {
   $("auditLog").innerHTML = state.audit.slice(0, 12).map((a) =>

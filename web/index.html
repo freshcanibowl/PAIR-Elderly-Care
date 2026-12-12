@@ -29,6 +29,7 @@
     <button class="tab" id="tab-meal" role="tab" aria-selected="false" aria-controls="panel-meal" data-i18n="tabMeal">食事記録</button>
     <button class="tab" id="tab-voice" role="tab" aria-selected="false" aria-controls="panel-voice" data-i18n="tabVoice">音声日記</button>
     <button class="tab" id="tab-family" role="tab" aria-selected="false" aria-controls="panel-family" data-i18n="tabFamily">家族へ</button>
+    <button class="tab" id="tab-looi" role="tab" aria-selected="false" aria-controls="panel-looi" data-i18n="tabLooi">Looi</button>
   </nav>
 
   <!-- ============ HOME ============ -->
@@ -134,6 +135,34 @@
     <div class="card audit-card">
       <h2 data-i18n="auditTitle">あんしん記録（監査ログ）</h2>
       <ul id="auditLog" class="audit-log"></ul>
+    </div>
+  </section>
+
+  <!-- ============ LOOI ============ -->
+  <section id="panel-looi" class="panel" role="tabpanel" aria-labelledby="tab-looi" hidden>
+    <h2 class="panel-title" data-i18n="looiTitle">$Looi ポイント</h2>
+    <p class="fam-sub" data-i18n="looiSub">けんこうの習慣で Looi ポイントが たまるよ。※ ポイントは おかねに 変えられません。介護サービスは 購入できません（資格制）。</p>
+    <div class="card">
+      <div class="looi-balance">💰 <strong id="looiBalance">0</strong> <span data-i18n="looiPts">pt</span></div>
+      <h2 data-i18n="looiEarn">ポイントをためる</h2>
+      <div class="looi-earn">
+        <button class="chip" data-earn="MEAL_LOGGED">🍎 <span data-i18n="leMeal">ごはん記録 +1</span></button>
+        <button class="chip" data-earn="MEDICATION_CONFIRMED">💊 <span data-i18n="leMeds">おくすり確認 +2</span></button>
+        <button class="chip" data-earn="GUARDRAIL_FOLLOWED">🛡️ <span data-i18n="leGuard">安全な代わりを選んだ +3</span></button>
+      </div>
+      <h2 data-i18n="looiShop">ポイントと交換（お楽しみカタログ）</h2>
+      <div class="looi-shop">
+        <button class="looi-item" data-item="photo-print">🖼️ <span data-i18n="liPhoto">家族写真</span> <em>10pt</em></button>
+        <button class="looi-item" data-item="warm-socks">🧦 <span data-i18n="liSocks">ソックス</span> <em>20pt</em></button>
+        <button class="looi-item" data-item="green-tea-set">🍵 <span data-i18n="liTea">緑茶セット</span> <em>30pt</em></button>
+      </div>
+      <p id="looiMsg" class="send-confirm hidden" role="status"></p>
+    </div>
+    <div class="card">
+      <h2 data-i18n="looiCare">介護サービス（資格制・無料）</h2>
+      <p class="gr-footnote" data-i18n="looiCareNote">スポンサー提供。ポイントでは買えません。PAIR checker が資格を確認します。</p>
+      <button class="big-btn wide" id="looiTransport">🚕 <span data-i18n="lcTransport">クリニック送迎を頼む</span></button>
+      <p id="looiCareMsg" class="send-confirm hidden" role="status"></p>
     </div>
   </section>
 
