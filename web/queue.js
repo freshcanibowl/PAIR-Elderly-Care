@@ -93,10 +93,11 @@ function applyRoleView() {
   document.querySelectorAll(".clinic-only").forEach((el) => el.classList.toggle("hidden", !isClinical));
   document.querySelectorAll(".senior-only").forEach((el) => el.classList.toggle("hidden", s.role !== "senior"));
   if (isClinical) initQueue();
-  // clinical roles see the queue as landing panel
+  // clinical roles land on the patient chart (fastest path to diagnosis); queue stays one tab away
   if (isClinical) {
-    const qtab = document.getElementById("tab-queue");
-    if (qtab) qtab.click();
+    const ptab = document.getElementById("tab-patient");
+    if (ptab) ptab.click();
+    else { const qtab = document.getElementById("tab-queue"); if (qtab) qtab.click(); }
   }
 }
 

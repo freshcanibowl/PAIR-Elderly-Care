@@ -37,6 +37,7 @@
     <button class="tab" id="tab-family" role="tab" aria-selected="false" aria-controls="panel-family" data-i18n="tabFamily">家族へ</button>
     <button class="tab" id="tab-looi" role="tab" aria-selected="false" aria-controls="panel-looi" data-i18n="tabLooi">Looi</button>
     <button class="tab" id="tab-records" role="tab" aria-selected="false" aria-controls="panel-records" data-i18n="tabRecords">健診記録</button>
+    <button class="tab hidden clinic-only" id="tab-patient" role="tab" aria-selected="false" aria-controls="panel-patient" data-i18n="tabPatient">カルテ</button>
     <button class="tab hidden clinic-only" id="tab-queue" role="tab" aria-selected="false" aria-controls="panel-queue" data-i18n="tabQueue">受付</button>
   </nav>
 
@@ -233,6 +234,37 @@
     </div>
   </section>
 
+  <!-- ============ PATIENT MEDICAL RECORDS (clinic/doctor — fast diagnosis view) ============ -->
+  <section id="panel-patient" class="panel clinic-only" role="tabpanel" aria-labelledby="tab-patient" hidden>
+    <h2 class="panel-title" data-i18n="patTitle">診療用カルテ（速報ビュー）</h2>
+    <p class="fam-sub" data-i18n="patSub">病院ログイン向けの診断補助ビュー — 患者の医療記録とヘルスケア履歴を一画面で確認できます。PAIR が家族アラート・受診勧奨を自動送信しています。</p>
+
+    <div class="card" id="patProfileCard">
+      <h2 data-i18n="patProfile">患者プロフィール</h2>
+      <div id="patProfile" class="pat-profile"></div>
+    </div>
+
+    <div class="card" id="patVitalsCard">
+      <h2 data-i18n="patVitals">最新バイタル＆予測</h2>
+      <div id="patVitals" class="rec-list"></div>
+    </div>
+
+    <div class="card" id="patAlertCard">
+      <h2 data-i18n="patAlerts">PAIR アラート状況（三段階）</h2>
+      <div id="patAlerts"></div>
+    </div>
+
+    <div class="card" id="patHistoryCard">
+      <h2 data-i18n="patHistory">ヘルスケア履歴（全記録）</h2>
+      <div id="patHistory" class="rec-list"></div>
+    </div>
+
+    <div class="card audit-card">
+      <h2 data-i18n="patAudit">監査ログ（アラート証跡）</h2>
+      <ul id="patAuditLog" class="audit-log"></ul>
+    </div>
+  </section>
+
   <!-- ============ CLINIC QUEUE (clinic/doctor only) ============ -->
   <section id="panel-queue" class="panel" role="tabpanel" aria-labelledby="tab-queue" hidden>
     <h2 class="panel-title" data-i18n="qTitle">レビュー待ちの看板リスト</h2>
@@ -277,9 +309,10 @@
 </script>
 <script src="app.js?v=13"></script>
 <script src="voice.js?v=2"></script>
-<script src="queue.js?v=2"></script>
+<script src="queue.js?v=3"></script>
 <script src="records.js?v=1"></script>
 <script src="analytics.js?v=1"></script>
+<script src="patient.js?v=1"></script>
 <script>
 // WAI-ARIA tabs keyboard pattern: Left/Right/Home/End on the tablist
 document.addEventListener("DOMContentLoaded", () => {

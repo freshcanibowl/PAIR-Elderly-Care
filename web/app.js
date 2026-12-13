@@ -35,7 +35,10 @@ const I18N = {
     rBp: "血圧 (上/下)", rGlucose: "血糖", rHba1c: "HbA1c", rLipids: "血脂 (コレステロール)", rUric: "尿酸", rLiver: "肝臓 (ALT)", rHr: "心拍数",
     chatLabel: "文字で話す（声が出しにくい方へ）", chatPh: "ここに入力して Enter を押すと Missy に伝わります", chatSend: "送る", chatHint: "※ 入力したメッセージも音声と同じように Ai Missy が応答し、サマリーに記録します。",
     tabQueue: "受付", qTitle: "レビュー待ちリスト", qSub: "PAIR Handoff Graph が安全性を確認したリクエストだけが届きます。", qCard: "レビューキュー", qAudit: "clinic 受領記録",
-    anaTitle: "🧠 Ai Missy からのお知らせ（健康予測）", anaRun: "くわしく分析する"
+    anaTitle: "🧠 Ai Missy からのお知らせ（健康予測）", anaRun: "くわしく分析する",
+    tabPatient: "カルテ", patTitle: "診療用カルテ（速報ビュー）",
+    patSub: "病院ログイン向けの診断補助ビュー — 患者の医療記録とヘルスケア履歴を一画面で。PAIR が家族アラート・受診勧奨を自動送信しています。",
+    patProfile: "患者プロフィール", patVitals: "最新バイタル＆予測", patAlerts: "PAIR アラート状況（三段階）", patHistory: "ヘルスケア履歴（全記録）", patAudit: "監査ログ（アラート証跡）"
   },
   en: {
     brand: "Ai Missy", tabHome: "Home", tabMeal: "Meal Log", tabVoice: "Voice Diary", tabFamily: "Family", tabLooi: "Looi",
@@ -68,7 +71,10 @@ const I18N = {
     rBp: "Blood pressure (sys/dia)", rGlucose: "Blood glucose", rHba1c: "HbA1c", rLipids: "Cholesterol (LDL)", rUric: "Uric acid", rLiver: "Liver (ALT)", rHr: "Heart rate",
     chatLabel: "Type instead of speaking", chatPh: "Type here and press Enter — Missy will reply", chatSend: "Send", chatHint: "Typed messages go through the same Ai Missy pipeline and are added to your summary.",
     tabQueue: "Queue", qTitle: "Review queue", qSub: "Only requests verified by the PAIR Handoff Graph arrive here.", qCard: "Review queue", qAudit: "Clinic receipt log",
-    anaTitle: "🧠 A note from Ai Missy (health prediction)", anaRun: "Analyse in detail"
+    anaTitle: "🧠 A note from Ai Missy (health prediction)", anaRun: "Analyse in detail",
+    tabPatient: "Chart", patTitle: "Patient chart (fast view)",
+    patSub: "Diagnosis-support view for hospital logins — medical records and healthcare history on one screen. PAIR auto-dispatches family alerts and check-up advice.",
+    patProfile: "Patient profile", patVitals: "Latest vitals & prediction", patAlerts: "PAIR alert status (3-tier)", patHistory: "Healthcare history (all records)", patAudit: "Audit log (alert evidence)"
   }
 };
 
@@ -233,6 +239,7 @@ function setLang(lang) {
   });
   $("btnJA").classList.toggle("active", lang === "ja");
   $("btnEN").classList.toggle("active", lang === "en");
+  document.dispatchEvent(new CustomEvent("pair:setlang", { detail: { lang } }));
   $("btnJA").setAttribute("aria-pressed", lang === "ja");
   $("btnEN").setAttribute("aria-pressed", lang === "en");
   $("greetingText").textContent =

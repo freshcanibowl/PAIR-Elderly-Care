@@ -260,3 +260,12 @@ body {
 .analytics-empty { color: var(--ink-soft); }
 .analytics-detail { background: var(--paper); border-radius: 12px; padding: .9rem 1rem; line-height: 1.55; font-size: 1.1rem; }
 #runAnalytics:focus-visible { outline: 4px solid var(--primary); outline-offset: 2px; }
+
+/* ---- patient chart (clinic/doctor fast diagnosis view) ---- */
+.pat-profile p { font-size: 1.1rem; margin-bottom: .4rem; }
+.pat-notes { list-style: none; background: var(--paper); border-radius: 12px; padding: .8rem 1rem; margin-top: .4rem; }
+.pat-notes li { padding: .25rem 0; font-size: 1.05rem; color: var(--ink); }
+.r-ok { color: var(--safe); }
+.r-act { color: var(--warn-ink); }
+.r-urgent { color: var(--danger-ink); }
+.pat-alert-line { font-size: var(--text-lg); background: var(--paper); border-radius: 12px; padding: .8rem 1rem; }

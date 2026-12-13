@@ -3,13 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ai Missy — ログイン | Login</title>
+<title>PAIR Elderly Care — ログイン | Login</title>
 <link rel="stylesheet" href="design-tokens.css?v=1">
 <link rel="stylesheet" href="styles.css?v=3">
 <style>
 .login-wrap { max-width: 26rem; margin: 8vh auto; padding: 1rem; }
 .login-card { background: var(--card); border-radius: var(--radius); padding: 2rem 1.5rem; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
 .login-card h1 { font-size: 2rem; color: var(--primary); text-align: center; margin-bottom: .25rem; }
+.login-brand { display: flex; align-items: center; justify-content: center; gap: .6rem; }
+.login-logo { width: 2.4rem; height: 2.4rem; border-radius: 8px; object-fit: cover; border: 2px solid #d8d2c4; flex: none; }
 .login-sub { text-align: center; color: var(--ink-soft); margin-bottom: 1.5rem; font-size: 1.1rem; }
 .field { margin-bottom: 1rem; }
 .field label { display: block; font-weight: bold; font-size: 1.1rem; margin-bottom: .3rem; }
@@ -40,7 +42,7 @@
 <a href="#login-card" class="skip-link" data-i18n="skip">フォームへスキップ</a>
 <main class="login-wrap" id="login-card">
   <div class="login-card">
-    <h1>🌸 Ai Missy</h1>
+    <h1 class="login-brand"><img src="assets/PAIR.jpg" alt="PAIR Elderly Care" class="login-logo"> PAIR Elderly Care</h1>
     <p class="login-sub" data-i18n="sub">シニアヘルスコンパニオン — ログイン</p>
 
     <form id="loginForm">
