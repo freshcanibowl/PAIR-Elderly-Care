@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ai Missy — シニアヘルスコンパニオン | Senior Health Companion</title>
 <link rel="stylesheet" href="design-tokens.css?v=1">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
-<main class="app">
+<a href="#main-content" class="skip-link" data-i18n="skip">本文へスキップ</a>
+<main class="app" id="main-content">
 
   <!-- Language toggle -->
   <div id="roleBar" class="banner hidden"></div>
@@ -103,7 +104,7 @@
   <section id="panel-voice" class="panel" role="tabpanel" aria-labelledby="tab-voice" hidden>
     <h2 class="panel-title" data-i18n="voiceTitle">声で日記をつけよう</h2>
     <div class="card voice-card">
-      <img src="assets/missy.png" alt="Ai Missy" class="missy-avatar">
+      <img src="assets/missy.jpg" alt="Ai Missy — your health companion" class="missy-avatar" loading="lazy" decoding="async">
       <button class="mic-btn" id="micBtn" aria-label="Start voice diary">
         <span aria-hidden="true">🎤</span>
       </button>
@@ -171,7 +172,7 @@
       <h2 data-i18n="looiCare">介護サービス（資格制・無料）</h2>
       <p class="gr-footnote" data-i18n="looiCareNote">スポンサー提供。ポイントでは買えません。PAIR checker が資格を確認します。</p>
       <button class="big-btn wide" id="looiTransport">🚕 <span data-i18n="lcTransport">クリニック送迎を頼む</span></button>
-      <p id="looiCareMsg" class="send-confirm hidden" role="status"></p>
+      <p id="looiCareMsg" class="send-confirm hidden" role="alert"></p>
     </div>
   </section>
 
@@ -217,8 +218,29 @@
   } catch (e) { location.replace("login.html"); }
 })();
 </script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 <script src="voice.js?v=1"></script>
 <script src="queue.js?v=1"></script>
+<script>
+// WAI-ARIA tabs keyboard pattern: Left/Right/Home/End on the tablist
+document.addEventListener("DOMContentLoaded", () => {
+  const tablist = document.querySelector(".tabs");
+  if (!tablist) return;
+  tablist.addEventListener("keydown", (e) => {
+    const tabs = Array.from(document.querySelectorAll(".tab:not(.hidden)"));
+    const current = document.activeElement;
+    if (!current.classList || !current.classList.contains("tab")) return;
+    let idx = tabs.indexOf(current);
+    if (e.key === "ArrowRight") idx = (idx + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") idx = (idx - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") idx = 0;
+    else if (e.key === "End") idx = tabs.length - 1;
+    else return;
+    e.preventDefault();
+    tabs[idx].focus();
+    tabs[idx].click();
+  });
+});
+</script>
 </body>
 </html>

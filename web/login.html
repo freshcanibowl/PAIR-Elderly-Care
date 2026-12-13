@@ -15,7 +15,7 @@
 .field label { display: block; font-weight: bold; font-size: 1.1rem; margin-bottom: .3rem; }
 .field input {
   width: 100%; min-height: 56px; font-size: 1.2rem; padding: .5rem .75rem;
-  border: 2px solid #c9c2b2; border-radius: 12px; background: var(--paper); color: var(--ink);
+  border: 2px solid var(--colors-neutral-300, #c9c2b2); border-radius: 12px; background: var(--paper); color: var(--ink);
 }
 .field input:focus { outline: 3px solid var(--primary); border-color: var(--primary); }
 .login-btn {
@@ -37,7 +37,8 @@
 </style>
 </head>
 <body>
-<main class="login-wrap">
+<a href="#login-card" class="skip-link" data-i18n="skip">フォームへスキップ</a>
+<main class="login-wrap" id="login-card">
   <div class="login-card">
     <h1>🌸 Ai Missy</h1>
     <p class="login-sub" data-i18n="sub">シニアヘルスコンパニオン — ログイン</p>
@@ -80,3 +81,11 @@
 <script src="login.js"></script>
 </body>
 </html>
+<style>
+/* token-consistent focus for all login controls (WCAG 2.4.7) */
+.demo-acct:focus-visible, .login-btn:focus-visible {
+  outline: 4px solid var(--primary); outline-offset: 2px;
+}
+.skip-link { position:absolute; left:-999px; top:0; z-index:100; background:var(--primary); color:#fff; padding:.75rem 1rem; border-radius:0 0 12px 0; }
+.skip-link:focus { left:0; }
+</style>

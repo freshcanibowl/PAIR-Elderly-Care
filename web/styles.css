@@ -203,3 +203,23 @@ body {
 .q-btn { min-height: 48px; padding: .3rem 1rem; border-radius: 10px; border: 2px solid var(--safe); background: var(--safe-bg); color: var(--safe); font-weight: bold; cursor: pointer; font-size: 1rem; }
 .q-btn.deny { border-color: var(--danger-ink); background: var(--danger-bg); color: var(--danger-ink); }
 .q-status { font-weight: bold; }
+
+/* ---- WCAG 2.4.7 focus visibility (all interactive elements) ---- */
+.tab:focus-visible, .big-btn:focus-visible, .pill-btn:focus-visible, .lang-btn:focus-visible,
+.chip:focus-visible, .meal-btn:focus-visible, .looi-item:focus-visible, .q-btn:focus-visible,
+.demo-acct:focus-visible, .login-btn:focus-visible {
+  outline: 4px solid var(--primary);
+  outline-offset: 2px;
+}
+.skip-link {
+  position: absolute; left: -999px; top: 0; z-index: 100;
+  background: var(--primary); color: #fff; padding: .75rem 1rem;
+  border-radius: 0 0 12px 0; font-size: 1.1rem; min-height: 44px;
+}
+.skip-link:focus { left: 0; }
+
+/* ---- respect reduced-motion preference ---- */
+@media (prefers-reduced-motion: reduce) {
+  .mic-btn.recording { animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
