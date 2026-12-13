@@ -169,6 +169,17 @@
       </button>
       <p id="sendConfirm" class="send-confirm hidden" role="status" data-i18n="sentOk">送りました ✓ （家族・薬局に記録されました）</p>
       <p id="receiptLine" class="handoff-line receipt-line"></p>
+
+      <!-- Consent & provenance: APPI/PDPA fail-closed gate, demo-able -->
+      <div id="consentCard" class="consent-card">
+        <h2 data-i18n="consentTitle">🔓 同意（Consent）と記録のたどり</h2>
+        <p id="consentStatus" class="consent-status"></p>
+        <div class="consent-actions">
+          <button class="chip" id="btnRevokeConsent" data-i18n="btnRevoke">同意を取り消す（デモ）</button>
+          <button class="chip" id="btnProvenance" data-i18n="btnProv">たどり（提供元）を見る</button>
+        </div>
+        <div id="provenanceBox" class="provenance-box hidden" aria-live="polite"></div>
+      </div>
     </div>
     <div class="card audit-card">
       <h2 data-i18n="auditTitle">あんしん記録（監査ログ）</h2>
@@ -307,12 +318,13 @@
   } catch (e) { location.replace("login.html"); }
 })();
 </script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script src="voice.js?v=2"></script>
 <script src="queue.js?v=3"></script>
 <script src="records.js?v=1"></script>
 <script src="analytics.js?v=1"></script>
 <script src="patient.js?v=1"></script>
+<script src="consent.js?v=1"></script>
 <script>
 // WAI-ARIA tabs keyboard pattern: Left/Right/Home/End on the tablist
 document.addEventListener("DOMContentLoaded", () => {

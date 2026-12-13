@@ -269,3 +269,13 @@ body {
 .r-act { color: var(--warn-ink); }
 .r-urgent { color: var(--danger-ink); }
 .pat-alert-line { font-size: var(--text-lg); background: var(--paper); border-radius: 12px; padding: .8rem 1rem; }
+
+/* ---- consent & provenance card (family tab) ---- */
+.consent-card { margin-top: 1rem; }
+.consent-status { font-size: 1.1rem; font-weight: bold; color: var(--safe); margin-bottom: .6rem; }
+.consent-card:has(.consent-status) .consent-status { min-height: 44px; }
+.consent-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.consent-actions .chip { border-style: solid; }
+.provenance-box { background: var(--paper); border: 2px solid #c9c2b2; border-radius: 12px; padding: .9rem 1rem; font-size: 1.05rem; }
+.provenance-box h3 { font-size: var(--text-lg); margin-bottom: .5rem; color: var(--ink); }
+.provenance-box p { margin-bottom: .4rem; }

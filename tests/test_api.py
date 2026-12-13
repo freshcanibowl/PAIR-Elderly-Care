@@ -30,6 +30,10 @@ class TestApi(unittest.TestCase):
     def tearDownClass(cls):
         cls.srv.shutdown()
 
+    def setUp(self):
+        import server as srvmod
+        srvmod.STATE = ApiState()   # fresh deterministic state for every test
+
     def _post(self, path, body, expect=200):
         req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json"}, method="POST")
@@ -73,6 +77,7 @@ class TestApi(unittest.TestCase):
     def test_handoff_exactly_once(self):
         d = self._post("/api/handoff/ack", {"coordinator": "coordinator-a", "at": "2026-12-11T06:30:00Z"})
         self.assertEqual(d["coordinator"], "coordinator-a")
+        self.assertEqual(d["consent_id"], "consent-001")
         self._post("/api/handoff/ack", {"coordinator": "coordinator-a", "at": "2026-12-11T07:00:00Z"},
                    expect=422)  # ALREADY_ACKNOWLEDGED -> ValueError -> 422
 
@@ -94,10 +99,84 @@ class TestApi(unittest.TestCase):
         except urllib.error.HTTPError as e:
             self.assertEqual(e.code, 400)
 
+
+    def test_consent_gates_handoff_ack(self):
+        pre = self._get("/api/handoff/provenance")
+        self.assertIsNone(pre["receipt"])
+        st = self._get("/api/consent/status")
+        self.assertEqual(st["state"], "ACTIVE")
+        r = self._post("/api/handoff/ack", {"coordinator": "coordinator-a",
+                                            "at": "2026-12-11T06:30:00Z"})
+        self.assertEqual(r["consent_id"], "consent-001")
+        prov = self._get("/api/handoff/provenance")
+        self.assertEqual(prov["receipt"]["coordinator"], "coordinator-a")
+        self.assertEqual(prov["consent"]["consent_id"], "consent-001")
+
     def test_security_headers_present(self):
         with urllib.request.urlopen(BASE + "/healthz") as r:
             self.assertEqual(r.headers.get("X-Content-Type-Options"), "nosniff")
             self.assertEqual(r.headers.get("X-Frame-Options"), "DENY")
+
+
+
+
+PORT2 = 8093
+BASE2 = f"http://127.0.0.1:{PORT2}"
+
+
+class TestConsentRevocationApi(unittest.TestCase):
+    """Isolated server: revocation must not leak into other tests' state."""
+
+    srv = None
+
+    @classmethod
+    def setUpClass(cls):
+        import server as srvmod
+        srvmod.STATE = ApiState()
+        cls.srv = ThreadingHTTPServer(("127.0.0.1", PORT2), Handler)
+        cls.srv.daemon_threads = True
+        import threading
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+
+    def setUp(self):
+        import server as srvmod
+        srvmod.STATE = ApiState()   # fresh deterministic state for every test
+
+    def _post(self, path, body, expect=200):
+        req = urllib.request.Request(BASE2 + path, data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req) as r:
+                code, data = r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            code, data = e.code, json.loads(e.read())
+        self.assertEqual(code, expect, msg=data)
+        return data
+
+    def _get(self, path, expect=200):
+        with urllib.request.urlopen(BASE2 + path) as r:
+            self.assertEqual(r.status, expect)
+            return json.loads(r.read())
+
+    def test_revoke_blocks_ack_over_http(self):
+        st = self._get("/api/consent/status")
+        self.assertEqual(st["state"], "ACTIVE")
+        rev = self._post("/api/consent/revoke", {"consent_id": st["consent_id"],
+                                                 "at": "2026-12-10T00:00:00Z"})
+        self.assertTrue(rev["revoked"])
+        self.assertEqual(self._get("/api/consent/status")["state"], "NO_ACTIVE_CONSENT")
+        # ack on the revoked consent is rejected by the live endpoint (fail closed)
+        self.assertEqual(self._post("/api/handoff/ack", {"coordinator": "coordinator-a",
+                                                         "at": "2026-12-11T06:30:00Z"},
+                                    expect=422)["error"], "NO_ACTIVE_CONSENT")
+        # double revoke rejected
+        self.assertEqual(self._post("/api/consent/revoke", {"consent_id": st["consent_id"],
+                                                            "at": "2026-12-13T00:00:00Z"},
+                                    expect=422)["error"], "ALREADY_REVOKED")
 
 
 if __name__ == "__main__":

@@ -38,7 +38,8 @@ const I18N = {
     anaTitle: "🧠 Ai Missy からのお知らせ（健康予測）", anaRun: "くわしく分析する",
     tabPatient: "カルテ", patTitle: "診療用カルテ（速報ビュー）",
     patSub: "病院ログイン向けの診断補助ビュー — 患者の医療記録とヘルスケア履歴を一画面で。PAIR が家族アラート・受診勧奨を自動送信しています。",
-    patProfile: "患者プロフィール", patVitals: "最新バイタル＆予測", patAlerts: "PAIR アラート状況（三段階）", patHistory: "ヘルスケア履歴（全記録）", patAudit: "監査ログ（アラート証跡）"
+    patProfile: "患者プロフィール", patVitals: "最新バイタル＆予測", patAlerts: "PAIR アラート状況（三段階）", patHistory: "ヘルスケア履歴（全記録）", patAudit: "監査ログ（アラート証跡）",
+    consentTitle: "🔓 同意（Consent）と記録のたどり", btnRevoke: "同意を取り消す（デモ）", btnProv: "たどり（提供元）を見る"
   },
   en: {
     brand: "Ai Missy", tabHome: "Home", tabMeal: "Meal Log", tabVoice: "Voice Diary", tabFamily: "Family", tabLooi: "Looi",
@@ -74,7 +75,8 @@ const I18N = {
     anaTitle: "🧠 A note from Ai Missy (health prediction)", anaRun: "Analyse in detail",
     tabPatient: "Chart", patTitle: "Patient chart (fast view)",
     patSub: "Diagnosis-support view for hospital logins — medical records and healthcare history on one screen. PAIR auto-dispatches family alerts and check-up advice.",
-    patProfile: "Patient profile", patVitals: "Latest vitals & prediction", patAlerts: "PAIR alert status (3-tier)", patHistory: "Healthcare history (all records)", patAudit: "Audit log (alert evidence)"
+    patProfile: "Patient profile", patVitals: "Latest vitals & prediction", patAlerts: "PAIR alert status (3-tier)", patHistory: "Healthcare history (all records)", patAudit: "Audit log (alert evidence)",
+    consentTitle: "🔓 Consent & provenance", btnRevoke: "Revoke consent (demo)", btnProv: "View provenance log"
   }
 };
 
@@ -203,9 +205,15 @@ document.addEventListener("DOMContentLoaded", () => {
       renderReceipt();
     } catch (e) {
       audit("HANDOFF-REJECT", e.message);
-      $("sendConfirm").textContent = e.message === "ALREADY_ACKNOWLEDGED"
-        ? (state.lang === "ja" ? "⚠️ すでに受領済みです（二重受領は拒否）" : "⚠️ Already acknowledged (duplicate rejected)")
-        : e.message;
+      const errMap = {
+        ALREADY_ACKNOWLEDGED: state.lang === "ja"
+          ? "⚠️ すでに受領済みです（二重受領は拒否）"
+          : "⚠️ Already acknowledged (duplicate rejected)",
+        NO_ACTIVE_CONSENT: state.lang === "ja"
+          ? "⛔ 同意が取り消されているため、送信は拒否されました（フェイルクローズド）"
+          : "⛔ Export rejected — consent revoked (fail-closed)",
+      };
+      $("sendConfirm").textContent = errMap[e.message] || e.message;
       $("sendConfirm").classList.remove("hidden");
     }
   });
@@ -340,7 +348,7 @@ const HANDOFF_SEED = {
 };
 let handoffReceipts = [];
 
-function acknowledgeHandoff(id, at) {
+function __acknowledgeHandoffRaw(id, at) {
   const h = HANDOFF_SEED.handoffs[id];
   if (handoffReceipts.some((r) => r.handoff_version === h.version)) throw new Error("ALREADY_ACKNOWLEDGED");
   const cand = h.routes.map((rt) =>

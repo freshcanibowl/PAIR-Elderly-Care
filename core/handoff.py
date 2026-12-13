@@ -7,6 +7,11 @@ Rules: a handoff routes to ranked organizations; an eligible coordinator needs
 unrevoked delegation. Primary route first; on failure fall back to lower-ranked
 routes; if no coordinator is eligible, return work for manual review.
 Exactly one receipt per handoff version — a second ack is rejected.
+
+Consent layer (APPI/PDPA): every export of patient data must additionally trace
+to an active, unexpired, unrevoked consent naming the receiving org and purpose.
+Revocation is fail-closed — no consent, no export — and the AI layer cannot
+override this because it never holds the grantor key.
 """
 from __future__ import annotations
 from datetime import datetime
@@ -86,3 +91,110 @@ def default_seed() -> dict:
         },
         "receipts": {},
     }
+
+
+# ---------------------------------------------------------------------------
+# Consent ledger — APPI/PDPA-style sensitive-data authorisation records.
+# A consent names the receiving org and the purpose (scope). The patient (or
+# legally authorised proxy) can revoke at any time; revocation is fail-closed.
+# ---------------------------------------------------------------------------
+class ConsentLedger:
+    def __init__(self):
+        self._grants: dict[str, dict] = {}
+
+    def grant(self, grantor: str, org: str, scope: str, purpose: str,
+              valid_until: str, at: str, grant_id: str | None = None) -> dict:
+        if _parse(valid_until) <= _parse(at):
+            raise ValueError("CONSENT_EXPIRED_AT_GRANT")
+        self._seq = len(self._grants) + 1
+        gid = grant_id or f"consent-{self._seq:03d}"
+        if gid in self._grants:
+            raise ValueError("CONSENT_ID_TAKEN")
+        self._grants[gid] = {
+            "consent_id": gid, "grantor": grantor, "org": org, "scope": scope,
+            "purpose": purpose, "granted_at": at, "valid_until": valid_until,
+            "revoked_at": None,
+        }
+        return dict(self._grants[gid])
+
+    def revoke(self, grant_id: str, at: str) -> dict:
+        g = self._grants.get(grant_id)
+        if g is None:
+            raise ValueError("UNKNOWN_CONSENT")
+        if g["revoked_at"] is not None:
+            raise ValueError("ALREADY_REVOKED")
+        g["revoked_at"] = at
+        return dict(g)
+
+    def active(self, org: str, scope: str, at: str) -> dict | None:
+        """Freshest unrevoked, unexpired consent matching org+scope, if any."""
+        best = None
+        for g in self._grants.values():
+            if g["org"] != org or g["scope"] != scope:
+                continue
+            if g["revoked_at"] is not None:
+                continue
+            if not (_parse(g["granted_at"]) <= _parse(at) < _parse(g["valid_until"])):
+                continue
+            if best is None or g["granted_at"] > best["granted_at"]:
+                best = g
+        return dict(best) if best else None
+
+    def status(self, org: str, scope: str, at: str) -> dict:
+        g = self.active(org, scope, at)
+        if g:
+            return {"state": "ACTIVE", **g}
+        return {"state": "NO_ACTIVE_CONSENT", "org": org, "scope": scope, "at": at}
+
+
+def default_consent_seed() -> ConsentLedger:
+    """Demo seed: Mrs. Sato consented to the dialysis-visit handoff at both
+    routed orgs. Every demo export therefore carries a consent_id trace."""
+    ledger = ConsentLedger()
+    ledger.grant("member-sato", "org-clinic-a", "dialysis-visit-confirm",
+                 "clinical review of eGFR decline", "2027-12-31T23:59:59Z", "2026-12-01T00:00:00Z",
+                 grant_id="consent-001")
+    ledger.grant("member-sato", "org-pharmacy-b", "dialysis-visit-confirm",
+                 "medication safety review", "2027-12-31T23:59:59Z", "2026-12-01T00:00:00Z",
+                 grant_id="consent-002")
+    return ledger
+
+
+class ConsentGate:
+    """Binds a HandoffGraph to a ConsentLedger: acknowledge() requires an
+    active consent for the routed org and handoff scope. The receipt records
+    which consent authorised the export — full provenance on one card."""
+
+    def __init__(self, graph: HandoffGraph, ledger: ConsentLedger):
+        self.graph = graph
+        self.ledger = ledger
+
+    def acknowledge(self, handoff_id: str, coordinator: str, at: str,
+                    receipt_id: str | None = None) -> dict:
+        h = self.graph.g["handoffs"][handoff_id]
+        cand = self.graph.find_candidate(handoff_id, at)
+        if cand is None:
+            raise ValueError("NO_ELIGIBLE_COORDINATOR")
+        consent = self.ledger.active(cand["org"], h["kind"], at)
+        if consent is None:
+            raise ValueError("NO_ACTIVE_CONSENT")
+        receipt = self.graph.acknowledge(handoff_id, coordinator, at, receipt_id)
+        receipt["consent_id"] = consent["consent_id"]
+        receipt["consent_purpose"] = consent["purpose"]
+        receipt["consent_valid_until"] = consent["valid_until"]
+        return receipt
+
+    def provenance(self, handoff_id: str) -> dict:
+        """The full traceability card for a clinical summary export:
+        who received it, when, under which delegation, and which consent
+        authorised it."""
+        r = self.graph.receipt(handoff_id)
+        if r is None:
+            return {"handoff_id": handoff_id, "receipt": None, "consent": None}
+        consent = self.ledger.active(r["org"], self.graph.g["handoffs"][handoff_id]["kind"], r["signed_at"])
+        return {
+            "handoff_id": handoff_id,
+            "receipt": r,
+            "consent": consent,
+            "note": "Export authorised by member consent; revocation is fail-closed.",
+        }
