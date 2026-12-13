@@ -31,6 +31,7 @@
     <button class="tab" id="tab-voice" role="tab" aria-selected="false" aria-controls="panel-voice" data-i18n="tabVoice">音声日記</button>
     <button class="tab" id="tab-family" role="tab" aria-selected="false" aria-controls="panel-family" data-i18n="tabFamily">家族へ</button>
     <button class="tab" id="tab-looi" role="tab" aria-selected="false" aria-controls="panel-looi" data-i18n="tabLooi">Looi</button>
+    <button class="tab hidden clinic-only" id="tab-queue" role="tab" aria-selected="false" aria-controls="panel-queue" data-i18n="tabQueue">受付</button>
   </nav>
 
   <!-- ============ HOME ============ -->
@@ -173,6 +174,20 @@
     </div>
   </section>
 
+  <!-- ============ CLINIC QUEUE (clinic/doctor only) ============ -->
+  <section id="panel-queue" class="panel" role="tabpanel" aria-labelledby="tab-queue" hidden>
+    <h2 class="panel-title" data-i18n="qTitle">レビュー待ちの看板リスト</h2>
+    <p class="fam-sub" data-i18n="qSub">PAIR Handoff Graph が安全性を確認したリクエストだけがここに届きます。確定には clinic の受領（receipt）が必要です。</p>
+    <div class="card" id="queueCard">
+      <h2 data-i18n="qCard">レビューキュー</h2>
+      <div id="queueList" class="queue-list"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="qAudit"> clinic 受領記録</h2>
+      <ul id="queueAudit" class="audit-log"></ul>
+    </div>
+  </section>
+
   <footer class="footnote">
     <p data-i18n="footnote">※ デモ版 — Ai Missy (senior companion) × PAIR (clinical handoff). SusHi Tech Tokyo 2027.</p>
   </footer>
@@ -203,5 +218,6 @@
 </script>
 <script src="app.js?v=11"></script>
 <script src="voice.js?v=1"></script>
+<script src="queue.js?v=1"></script>
 </body>
 </html>

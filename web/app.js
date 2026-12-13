@@ -28,7 +28,8 @@ const I18N = {
     looiCare: "介護サービス（資格制・無料）", looiCareNote: "スポンサー提供。ポイントでは買えません。PAIR checker が資格を確認します。",
     lcTransport: "クリニック送迎を頼む",
     egfrTitle: "腎臓のチェック（きょうの値）", egfrNote: "※ 2021 CKD-EPI 計算 — 診断ではありません",
-    btnWeekly: "📅 今月の健康まとめ", btnCheckup: "🏥 健康診断を予約する"
+    btnWeekly: "📅 今月の健康まとめ", btnCheckup: "🏥 健康診断を予約する",
+    tabQueue: "受付", qTitle: "レビュー待ちリスト", qSub: "PAIR Handoff Graph が安全性を確認したリクエストだけが届きます。", qCard: "レビューキュー", qAudit: "clinic 受領記録"
   },
   en: {
     brand: "Ai Missy", tabHome: "Home", tabMeal: "Meal Log", tabVoice: "Voice Diary", tabFamily: "Family", tabLooi: "Looi",
@@ -54,7 +55,8 @@ const I18N = {
     looiCare: "Care services (eligibility-based, free)", looiCareNote: "Sponsor-funded. Cannot be bought with points. A PAIR checker confirms eligibility.",
     lcTransport: "Request clinic transport",
     egfrTitle: "Kidney check (today)", egfrNote: "2021 CKD-EPI calculation — not a diagnosis",
-    btnWeekly: "📅 Monthly health summary", btnCheckup: "🏥 Book a health check-up"
+    btnWeekly: "📅 Monthly health summary", btnCheckup: "🏥 Book a health check-up",
+    tabQueue: "Queue", qTitle: "Review queue", qSub: "Only requests verified by the PAIR Handoff Graph arrive here.", qCard: "Review queue", qAudit: "Clinic receipt log"
   }
 };
 
