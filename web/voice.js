@@ -89,8 +89,10 @@ function missyReply(userText) {
     reply = MISSY_FALLBACK[langK][chatState.fallbackIdx % MISSY_FALLBACK[langK].length];
     chatState.fallbackIdx++;
   }
-  // report / appointment intents via natural language
-  if (/(まとめ|サマリー|summary|report|レポート|振り返り)/i.test(userText)) {
+  // report / appointment / analytics intents via natural language
+  if (/(分析|予測|傾向|体調は|健康状態|analy|predict|trend)/i.test(userText)) {
+    reply = runAnalyticsFull();
+  } else if (/(まとめ|サマリー|summary|report|レポート|振り返り)/i.test(userText)) {
     reply = buildHealthReport(/週|week/i.test(userText) ? "week" : "month");
   } else if (/(予約|診察|健診|健康診断|透析|appointment|book|check.?up|schedule)/i.test(userText)) {
     const type = /透析|dialysis/i.test(userText) ? "dialysis" : (/健診|健康診断|check.?up/i.test(userText) ? "checkup" : "doctor");
@@ -224,4 +226,19 @@ document.addEventListener("DOMContentLoaded", () => {
     pushChat("missy", proposeAppointment("checkup"), "Ai Missy");
     audit("APPT-PROPOSE-UI", "checkup via button");
   });
+});
+
+/* ===== Text chat input (speech-impaired users) — same Missy pipeline ===== */
+document.addEventListener("DOMContentLoaded", () => {
+  const input = document.getElementById("chatInput");
+  const send = document.getElementById("chatSend");
+  if (!input || !send) return;
+  function sendText() {
+    const t = input.value.trim();
+    if (!t) return;
+    input.value = "";
+    handleFinalTranscript(t);   // identical pipeline: transcript + analysis + Missy reply
+  }
+  send.addEventListener("click", sendText);
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendText(); } });
 });

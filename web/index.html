@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ai Missy — シニアヘルスコンパニオン | Senior Health Companion</title>
+<title>PAIR Elderly Care — Ai Missy シニアヘルスコンパニオン | Senior Health Companion</title>
 <link rel="stylesheet" href="design-tokens.css?v=1">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <a href="#main-content" class="skip-link" data-i18n="skip">本文へスキップ</a>
@@ -14,7 +14,10 @@
   <!-- Language toggle -->
   <div id="roleBar" class="banner hidden"></div>
   <header class="topbar">
-    <h1 class="brand"><span aria-hidden="true">🌸</span> <span data-i18n="brand">Ai Missy</span></h1>
+    <h1 class="brand">
+      <img src="assets/PAIR.jpg" alt="PAIR Elderly Care" class="brand-logo">
+      <span data-i18n="brand">PAIR Elderly Care</span>
+    </h1>
     <div class="lang-switch" role="group" aria-label="Language">
       <button id="btnJA" class="lang-btn active" aria-pressed="true">日本語</button>
       <button id="btnEN" class="lang-btn" aria-pressed="false">English</button>
@@ -33,6 +36,7 @@
     <button class="tab" id="tab-voice" role="tab" aria-selected="false" aria-controls="panel-voice" data-i18n="tabVoice">音声日記</button>
     <button class="tab" id="tab-family" role="tab" aria-selected="false" aria-controls="panel-family" data-i18n="tabFamily">家族へ</button>
     <button class="tab" id="tab-looi" role="tab" aria-selected="false" aria-controls="panel-looi" data-i18n="tabLooi">Looi</button>
+    <button class="tab" id="tab-records" role="tab" aria-selected="false" aria-controls="panel-records" data-i18n="tabRecords">健診記録</button>
     <button class="tab hidden clinic-only" id="tab-queue" role="tab" aria-selected="false" aria-controls="panel-queue" data-i18n="tabQueue">受付</button>
   </nav>
 
@@ -56,6 +60,10 @@
         <span class="big-icon" aria-hidden="true">💊</span>
         <span data-i18n="qaMeds">おくすり</span>
       </button>
+      <button class="big-btn" id="quickRecords">
+        <span class="big-icon" aria-hidden="true">🩺</span>
+        <span data-i18n="qaRecords">健診記録</span>
+      </button>
     </div>
 
     <div class="card" id="medCard">
@@ -74,6 +82,16 @@
       <p class="egfr-value" id="egfrValue">—</p>
       <p class="egfr-flag" id="egfrFlag"></p>
       <p class="gr-footnote" data-i18n="egfrNote">※ 2021 CKD-EPI 計算 — 診断ではありません</p>
+    </div>
+
+    <!-- Medical data analytics: Missy's trend prediction over logged vitals -->
+    <div class="card" id="analyticsCard">
+      <h2 data-i18n="anaTitle">🧠 Ai Missy からのお知らせ（健康予測）</h2>
+      <div id="analyticsBody" class="analytics-body" aria-live="polite"></div>
+      <button class="big-btn wide" id="runAnalytics" style="margin-top:.75rem;">
+        <span aria-hidden="true">📈</span>
+        <span data-i18n="anaRun">くわしく分析する</span>
+      </button>
     </div>
   </section>
 
@@ -109,6 +127,15 @@
         <span aria-hidden="true">🎤</span>
       </button>
       <p id="micStatus" class="mic-status" data-i18n="micHint">タップして話してください</p>
+      <div class="field text-chat-field">
+        <label for="chatInput" data-i18n="chatLabel">ローマ字・文字で話す（声が出しにくい方へ）</label>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" data-i18n-ph="chatPh" placeholder="ここに入力して Enter を押すと Missy に伝わります"
+                 autocomplete="off" aria-describedby="chatHint">
+          <button class="pill-btn" id="chatSend" data-i18n="chatSend">送る</button>
+        </div>
+        <p id="chatHint" class="gr-footnote" data-i18n="chatHint">※ 入力したメッセージも音声と同じように Ai Missy が応答し、サマリーに記録します。</p>
+      </div>
       <div class="sample-chips" role="group" aria-label="Sample phrases">
         <button class="chip" data-say="きのう、よく眠れなかったんです。夜中に2回も起きて…">きのう、よく眠れなかったんです…</button>
         <button class="chip" data-say="膝が痛くて、買い物に行くのが大変でした。">膝が痛くて、買い物が大変…</button>
@@ -145,6 +172,36 @@
     <div class="card audit-card">
       <h2 data-i18n="auditTitle">あんしん記録（監査ログ）</h2>
       <ul id="auditLog" class="audit-log"></ul>
+    </div>
+  </section>
+
+  <!-- ============ MEDICAL RECORDS ============ -->
+  <section id="panel-records" class="panel" role="tabpanel" aria-labelledby="tab-records" hidden>
+    <h2 class="panel-title" data-i18n="recTitle">健診記録を入力しよう</h2>
+    <p class="fam-sub" data-i18n="recSub">ご家族・clinic も数値を登録できます。入力は PAIR の監査ログに残ります。数値の意味は Ai Missy に聞いてくださいね（診断はしません）。</p>
+
+    <div class="card">
+      <h2 data-i18n="recLog">新しい記録</h2>
+      <div class="rec-form">
+        <label for="recType" data-i18n="recType">種類</label>
+        <select id="recType">
+          <option value="bp" data-i18n="rBp">血圧 (上/下)</option>
+          <option value="glucose" data-i18n="rGlucose">血糖</option>
+          <option value="hba1c" data-i18n="rHba1c">HbA1c</option>
+          <option value="lipids" data-i18n="rLipids">血脂 (コレステロール)</option>
+          <option value="uric" data-i18n="rUric">尿酸</option>
+          <option value="liver" data-i18n="rLiver">肝臓 (ALT/GPT)</option>
+          <option value="hr" data-i18n="rHr">心拍数</option>
+        </select>
+        <div id="recInputs"></div>
+        <button class="big-btn wide" id="recSave"><span aria-hidden="true">💾</span><span data-i18n="recSave">記録する</span></button>
+      </div>
+      <p id="recMsg" class="send-confirm hidden" role="alert"></p>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="recHistory">きろく一覧</h2>
+      <div id="recList" class="rec-list"></div>
     </div>
   </section>
 
@@ -218,9 +275,11 @@
   } catch (e) { location.replace("login.html"); }
 })();
 </script>
-<script src="app.js?v=12"></script>
-<script src="voice.js?v=1"></script>
-<script src="queue.js?v=1"></script>
+<script src="app.js?v=13"></script>
+<script src="voice.js?v=2"></script>
+<script src="queue.js?v=2"></script>
+<script src="records.js?v=1"></script>
+<script src="analytics.js?v=1"></script>
 <script>
 // WAI-ARIA tabs keyboard pattern: Left/Right/Home/End on the tablist
 document.addEventListener("DOMContentLoaded", () => {

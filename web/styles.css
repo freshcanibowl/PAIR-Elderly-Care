@@ -43,7 +43,8 @@ body {
 
 /* ---- top bar ---- */
 .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
-.brand { font-size: var(--text-2xl); color: var(--primary); }
+.brand { display: flex; align-items: center; gap: .6rem; font-size: var(--text-2xl); color: var(--primary); }
+.brand-logo { width: 2.6rem; height: 2.6rem; border-radius: 8px; object-fit: cover; border: 2px solid #d8d2c4; flex: none; }
 .lang-switch { display: flex; gap: .25rem; }
 .lang-btn {
   font-size: 1rem; padding: .5rem .75rem; min-height: 44px; min-width: 44px;
@@ -223,3 +224,39 @@ body {
   .mic-btn.recording { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }
+
+/* ---- text chat for speech-impaired users ---- */
+.text-chat-field { margin: 1rem 0; }
+.chat-input-row { display: flex; gap: .5rem; }
+.chat-input-row input {
+  flex: 1; min-height: 52px; font-size: 1.15rem; padding: .5rem .75rem;
+  border: 2px solid #c9c2b2; border-radius: 12px; background: var(--paper); color: var(--ink);
+}
+.chat-input-row input:focus-visible { outline: 4px solid var(--primary); outline-offset: 1px; }
+
+/* ---- medical records ---- */
+.rec-form { display: flex; flex-direction: column; gap: .6rem; }
+.rec-form label { font-weight: bold; font-size: 1.1rem; }
+.rec-form select, .rec-form input {
+  min-height: 52px; font-size: 1.15rem; padding: .5rem .75rem;
+  border: 2px solid #c9c2b2; border-radius: 12px; background: var(--paper); color: var(--ink);
+}
+.rec-form input:focus-visible, .rec-form select:focus-visible { outline: 4px solid var(--primary); }
+.rec-list { display: flex; flex-direction: column; gap: .5rem; }
+.rec-item { background: var(--paper); border: 2px solid #c9c2b2; border-left: 5px solid var(--primary); border-radius: 12px; padding: .7rem 1rem; font-size: 1.1rem; }
+.rec-item .r-date { color: var(--ink-soft); font-size: .95rem; }
+.rec-item .r-flag { font-weight: bold; }
+.quick-actions { grid-template-columns: repeat(2, 1fr) !important; }
+
+/* ---- medical data analytics (Missy's prediction card) ---- */
+.analytics-body { font-size: var(--text-lg); }
+.analytics-head { font-weight: bold; font-size: var(--text-xl); margin-bottom: .4rem; }
+.analytics-head.ana-stable { color: var(--safe); }
+.analytics-head.ana-act { color: var(--warn-ink); }
+.analytics-head.ana-urgent { color: var(--danger-ink); }
+.analytics-worst { background: var(--paper); border-left: 4px solid var(--primary); padding: .6rem .9rem; border-radius: 10px; margin-bottom: .5rem; }
+.analytics-family { color: var(--warn-ink); font-weight: bold; }
+.analytics-clinic { color: var(--danger-ink); font-weight: bold; }
+.analytics-empty { color: var(--ink-soft); }
+.analytics-detail { background: var(--paper); border-radius: 12px; padding: .9rem 1rem; line-height: 1.55; font-size: 1.1rem; }
+#runAnalytics:focus-visible { outline: 4px solid var(--primary); outline-offset: 2px; }

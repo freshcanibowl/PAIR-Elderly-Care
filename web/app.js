@@ -5,7 +5,7 @@
 /* ================= i18n ================= */
 const I18N = {
   ja: {
-    brand: "Ai Missy", tabHome: "ホーム", tabMeal: "食事記録", tabVoice: "音声日記", tabFamily: "家族へ", tabLooi: "Looi",
+    brand: "PAIR Elderly Care", tabHome: "ホーム", tabMeal: "食事記録", tabVoice: "音声日記", tabFamily: "家族へ", tabLooi: "Looi",
     greetSub: "今日も一緒に、元気にいきましょう。",
     qaVoice: "声で日記", qaMeal: "ごはん写真", qaMeds: "おくすり",
     medsToday: "今日のおくすり", tookIt: "のみました",
@@ -29,7 +29,13 @@ const I18N = {
     lcTransport: "クリニック送迎を頼む",
     egfrTitle: "腎臓のチェック（きょうの値）", egfrNote: "※ 2021 CKD-EPI 計算 — 診断ではありません",
     btnWeekly: "📅 今月の健康まとめ", btnCheckup: "🏥 健康診断を予約する", skip: "本文へスキップ",
-    tabQueue: "受付", qTitle: "レビュー待ちリスト", qSub: "PAIR Handoff Graph が安全性を確認したリクエストだけが届きます。", qCard: "レビューキュー", qAudit: "clinic 受領記録"
+    qaRecords: "健診記録", tabRecords: "健診記録",
+    recTitle: "健診記録を入力しよう", recSub: "ご家族・clinic も数値を登録できます。数値の意味は Ai Missy に聞いてくださいね（診断はしません）。",
+    recLog: "新しい記録", recType: "種類", recSave: "記録する", recHistory: "きろく一覧",
+    rBp: "血圧 (上/下)", rGlucose: "血糖", rHba1c: "HbA1c", rLipids: "血脂 (コレステロール)", rUric: "尿酸", rLiver: "肝臓 (ALT)", rHr: "心拍数",
+    chatLabel: "文字で話す（声が出しにくい方へ）", chatPh: "ここに入力して Enter を押すと Missy に伝わります", chatSend: "送る", chatHint: "※ 入力したメッセージも音声と同じように Ai Missy が応答し、サマリーに記録します。",
+    tabQueue: "受付", qTitle: "レビュー待ちリスト", qSub: "PAIR Handoff Graph が安全性を確認したリクエストだけが届きます。", qCard: "レビューキュー", qAudit: "clinic 受領記録",
+    anaTitle: "🧠 Ai Missy からのお知らせ（健康予測）", anaRun: "くわしく分析する"
   },
   en: {
     brand: "Ai Missy", tabHome: "Home", tabMeal: "Meal Log", tabVoice: "Voice Diary", tabFamily: "Family", tabLooi: "Looi",
@@ -56,7 +62,13 @@ const I18N = {
     lcTransport: "Request clinic transport",
     egfrTitle: "Kidney check (today)", egfrNote: "2021 CKD-EPI calculation — not a diagnosis",
     btnWeekly: "📅 Monthly health summary", btnCheckup: "🏥 Book a health check-up", skip: "Skip to main content",
-    tabQueue: "Queue", qTitle: "Review queue", qSub: "Only requests verified by the PAIR Handoff Graph arrive here.", qCard: "Review queue", qAudit: "Clinic receipt log"
+    qaRecords: "Medical records", tabRecords: "Records",
+    recTitle: "Log your medical records", recSub: "Family and clinic can log values too. Ask Ai Missy what they mean — she never diagnoses.",
+    recLog: "New record", recType: "Type", recSave: "Save", recHistory: "History",
+    rBp: "Blood pressure (sys/dia)", rGlucose: "Blood glucose", rHba1c: "HbA1c", rLipids: "Cholesterol (LDL)", rUric: "Uric acid", rLiver: "Liver (ALT)", rHr: "Heart rate",
+    chatLabel: "Type instead of speaking", chatPh: "Type here and press Enter — Missy will reply", chatSend: "Send", chatHint: "Typed messages go through the same Ai Missy pipeline and are added to your summary.",
+    tabQueue: "Queue", qTitle: "Review queue", qSub: "Only requests verified by the PAIR Handoff Graph arrive here.", qCard: "Review queue", qAudit: "Clinic receipt log",
+    anaTitle: "🧠 A note from Ai Missy (health prediction)", anaRun: "Analyse in detail"
   }
 };
 
