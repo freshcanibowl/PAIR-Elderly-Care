@@ -92,6 +92,7 @@ function dispatchAlerts(report) {
     }
     if (r.risk === "urgent") {
       audit("ANALYTICS-URGENT", r.type + " -> prompt check-up recommended (" + NEARBY_CLINIC.name.en + ")");
+      enqueueClinicalReview(r);
     }
   });
 }
@@ -136,6 +137,45 @@ function analyticsNarrative(report) {
     ? "⚠️ これは数値の傾向整理であり、診断ではありません。"
     : "⚠️ This organises value trends — it is not a diagnosis.");
   return lines.join("\n");
+}
+
+/* Critical trend -> auto-raise a clinical review item in the clinic queue.
+   Idempotent per metric+day so re-running the analysis never floods the queue. */
+function enqueueClinicalReview(r) {
+  let queue = window.__queueState;
+  if (!queue) {
+    // senior session never opened the queue tab: load the shared store directly
+    try { queue = JSON.parse(localStorage.getItem("pair_queue_state") || "null"); } catch (e) { queue = null; }
+    if (!Array.isArray(queue)) queue = [
+      { id: "q-001", kind: { ja: "健康診断の予約申請", en: "Health check-up booking request" },
+        who: { ja: "佐藤さん", en: "Mrs. Sato" }, detail: { ja: "第1候補: 火曜 10:00", en: "Option 1: Tue 10:00" },
+        source: "APPT-PROPOSE", status: "pending" },
+      { id: "q-002", kind: { ja: "eGFR 大幅低下 → 診察レビュー", en: "eGFR large decline → clinical review" },
+        who: { ja: "佐藤さん", en: "Mrs. Sato" }, detail: { ja: "55.0 → 32.9 (−40.2%)、原因は未確定", en: "55.0 → 32.9 (−40.2%), cause not inferred" },
+        source: "EGFR_LARGE_DECLINE", status: "pending" },
+    ];
+    window.__queueState = queue;
+  }
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const id = "q-ana-" + r.type + "-" + dayKey;
+  if (queue.some((q) => q.id === id)) return;
+  queue.push({
+    id,
+    kind: {
+      ja: "緊急予測 → 診察レビュー (" + r.def.label.ja + ")",
+      en: "Urgent prediction → clinical review (" + r.def.label.en + ")",
+    },
+    who: { ja: "佐藤さん", en: "Mrs. Sato" },
+    detail: {
+      ja: "いま " + r.cur + r.def.unit + " / 予測 " + Math.round(r.projected) + r.def.unit + " — 原因は未確定",
+      en: "now " + r.cur + r.def.unit + " / projected " + Math.round(r.projected) + r.def.unit + " — cause not inferred",
+    },
+    source: "ANALYTICS-URGENT",
+    status: "pending",
+  });
+  audit("QUEUE-ENQUEUE", id + " from ANALYTICS-URGENT");
+  try { localStorage.setItem("pair_queue_state", JSON.stringify(window.__queueState)); } catch (e) { /* demo-only */ }
+  if (typeof renderQueue === "function") renderQueue();
 }
 
 /* ============ UI: home card + Missy chat + records refresh hook ============ */

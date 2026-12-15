@@ -11,11 +11,27 @@ const QUEUE_SEED = [
     source: "EGFR_LARGE_DECLINE" },
 ];
 
+/* Queue state is shared across roles/tabs via localStorage: urgent analytics items
+   raised in the senior session must appear in the clinic session (and survive reloads). */
+const QUEUE_KEY = "pair_queue_state";
+
+function loadQueue() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(QUEUE_KEY) || "null");
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch (e) { /* fall through to seed */ }
+  return QUEUE_SEED.map((q) => ({ ...q, status: "pending" }));
+}
+
+function saveQueue() {
+  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(window.__queueState)); } catch (e) { /* demo-only */ }
+}
+
 function initQueue() {
   const list = document.getElementById("queueList");
   if (!list) return;
   const langK = state.lang === "ja" ? "ja" : "en";
-  window.__queueState = QUEUE_SEED.map((q) => ({ ...q, status: "pending" }));
+  window.__queueState = loadQueue();
   renderQueue();
 }
 
@@ -49,6 +65,7 @@ function renderQueue() {
     }
     list.appendChild(div);
   });
+  saveQueue();
 }
 
 function confirmQueue(id) {
