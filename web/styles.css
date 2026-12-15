@@ -246,6 +246,14 @@ body {
 .rec-item { background: var(--paper); border: 2px solid #c9c2b2; border-left: 5px solid var(--primary); border-radius: 12px; padding: .7rem 1rem; font-size: 1.1rem; }
 .rec-item .r-date { color: var(--ink-soft); font-size: .95rem; }
 .rec-item .r-flag { font-weight: bold; }
+
+/* ---- records trend view ---- */
+.rec-trend { display: flex; flex-direction: column; gap: .8rem; }
+.trend-row { background: var(--paper); border: 2px solid #c9c2b2; border-radius: 12px; padding: .7rem 1rem; }
+.trend-row strong { font-size: 1.1rem; }
+.trend-dir { margin-left: .5rem; color: var(--warn-ink); font-weight: bold; }
+.trend-chart { display: flex; align-items: flex-end; gap: 4px; height: 72px; margin: .5rem 0 .3rem; }
+.trend-bar { width: 18px; min-height: 6px; background: var(--primary); border-radius: 4px 4px 0 0; }
 .quick-actions { grid-template-columns: repeat(2, 1fr) !important; }
 
 /* ---- medical data analytics (Missy's prediction card) ---- */

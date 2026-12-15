@@ -55,11 +55,44 @@ function renderRecList() {
   }).join("") || `<p class="gr-footnote">${langK === "ja" ? "まだ記録はありません" : "No records yet"}</p>`;
 }
 
+/* Trend view: per-type sparkline-style sequence + Missy's trend line (no diagnosis). */
+function renderRecTrend() {
+  const box = document.getElementById("recTrend");
+  if (!box) return;
+  const ja = state.lang === "ja";
+  const types = Object.keys(REC_DEFS);
+  const sections = types.map((type) => {
+    const recs = recStore.filter((r) => r.type === type);
+    if (!recs.length) return "";
+    const def = REC_DEFS[type];
+    const vals = recs.map((r) => r.v1);
+    const slope = trendSlope(vals);
+    const dir = slope > 0 ? (ja ? "上がり傾向 ↑" : "rising ↑") : slope < 0 ? (ja ? "下がり傾向 ↓" : "falling ↓") : (ja ? "横ばい →" : "flat →");
+    const max = Math.max(...vals), min = Math.min(...vals);
+    const span = max - min || 1;
+    // tiny inline bar chart: one bar per record, height scaled 30–100%
+    const bars = vals.map((v) => {
+      const h = Math.round(30 + ((v - min) / span) * 70);
+      return `<span class="trend-bar" style="height:${h}%" title="${v} ${def.unit}"></span>`;
+    }).join("");
+    return `<div class="trend-row">
+      <strong>${def.label[ja ? "ja" : "en"]}</strong>
+      <span class="trend-dir">${dir}</span>
+      <div class="trend-chart" role="img" aria-label="${def.label[ja ? "ja" : "en"]} ${ja ? "記録" : "records"}: ${vals.join(", ")} ${def.unit}">${bars}</div>
+      <span class="gr-footnote">${ja ? "最新" : "latest"} ${vals[vals.length - 1]} ${def.unit} · ${recs.length}${ja ? "件" : " rec"}</span>
+    </div>`;
+  }).join("");
+  box.innerHTML = sections || `<p class="gr-footnote">${ja
+    ? "まだ記録がありません。上で入力すると、ここに傾向が表示されます。"
+    : "No records yet — log a value above and the trend will appear here."}</p>`;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const sel = document.getElementById("recType");
   if (!sel) return;
   sel.addEventListener("change", renderRecInputs);
   renderRecInputs();
+  renderRecTrend();
 
   document.getElementById("recSave").addEventListener("click", () => {
     const type = sel.value;
@@ -77,6 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
     recStore.push({ type, v1, v2, flag, t: new Date().toLocaleTimeString(langK === "ja" ? "ja-JP" : "en-US") });
     audit("RECORD-" + type.toUpperCase(), `${def.two ? v1 + "/" + v2 : v1} ${def.unit} -> ${flag}`);
     renderRecList();
+    renderRecTrend();
     msg.textContent = langK === "ja"
       ? "記録しました ✓ " + REC_STATUS[flag][langK] + (flag !== "ok" ? " — 原因は推測しません。clinicで確認してください。" : "")
       : "Recorded ✓ " + REC_STATUS[flag][langK] + (flag !== "ok" ? " — cause not inferred; please confirm with your clinic." : "");
