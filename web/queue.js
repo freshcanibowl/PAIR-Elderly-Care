@@ -27,6 +27,16 @@ function saveQueue() {
   try { localStorage.setItem(QUEUE_KEY, JSON.stringify(window.__queueState)); } catch (e) { /* demo-only */ }
 }
 
+/* live cross-tab sync: an urgent item raised in the senior tab appears in an
+   already-open clinic tab without a reload (storage fires only in OTHER tabs) */
+window.addEventListener("storage", (e) => {
+  if (e.key !== QUEUE_KEY || !window.__queueState) return;
+  try {
+    window.__queueState = JSON.parse(e.newValue || "null") || window.__queueState;
+    renderQueue();
+  } catch (err) { /* demo-only */ }
+});
+
 function initQueue() {
   const list = document.getElementById("queueList");
   if (!list) return;
