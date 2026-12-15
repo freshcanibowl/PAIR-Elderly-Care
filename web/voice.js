@@ -67,8 +67,9 @@ function pushChat(role, text, tagText) {
   if (!log || text == null || text === "") return;
   const div = document.createElement("div");
   div.className = "chat-msg chat-" + role;
-  div.innerHTML = (role === "missy" ? '<div class="chat-tag">🌸 ' + tagText + '</div>' : "") +
-    esc(text);
+  div.innerHTML = (role === "missy"
+    ? '<div class="chat-tag"><img src="assets/PAIR.jpg" alt="" class="chat-tag-logo"> ' + tagText + '</div>'
+    : "") + esc(text);
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
@@ -99,7 +100,7 @@ function missyReply(userText) {
     reply = proposeAppointment(type);
   }
   setTimeout(() => {
-    pushChat("missy", reply, state.lang === "ja" ? "Ai Missy" : "Ai Missy");
+    pushChat("missy", reply, "PAIR Elderly Care");
     if (typeof speechSynthesis !== "undefined" && state.lang === "ja") {
       // speak replies aloud for seniors (Japanese only; EN kept silent to avoid odd TTS in demo)
       const u = new SpeechSynthesisUtterance(reply);
@@ -218,12 +219,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const bc = document.getElementById("btnCheckup");
   if (bw) bw.addEventListener("click", () => {
     pushChat("user", bw.textContent.trim());
-    pushChat("missy", buildHealthReport("week"), "Ai Missy");
+    pushChat("missy", buildHealthReport("week"), "PAIR Elderly Care");
     audit("REPORT-WEEKLY", "generated");
   });
   if (bc) bc.addEventListener("click", () => {
     pushChat("user", bc.textContent.trim());
-    pushChat("missy", proposeAppointment("checkup"), "Ai Missy");
+    pushChat("missy", proposeAppointment("checkup"), "PAIR Elderly Care");
     audit("APPT-PROPOSE-UI", "checkup via button");
   });
 });
